@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UX 体验侧 GEO 服务框架与现状盘点 · 面向技术平台</title>
+  <title>UX 体验侧 GEO 服务框架与现状盘点 · 官网与技术生态</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -177,7 +177,7 @@
       margin: 0 0 20px;
       font-size: 15.5px;
       color: var(--ink-secondary);
-      max-width: 860px;
+      max-width: 880px;
     }
 
     .hero-meta {
@@ -219,7 +219,7 @@
     }
 
     .kpi-value {
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -525,7 +525,7 @@
       color: var(--ink-secondary);
     }
 
-    /* Next Priorities (3 UX Gaps) */
+    /* Next Priorities (4 UX Gaps) */
     .gap-list {
       display: flex;
       flex-direction: column;
@@ -600,8 +600,8 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .boundary-card.is-collab {
-      border-top-color: #f79009;
+    .boundary-card.is-tech-eco {
+      border-top-color: #12b76a;
     }
 
     .boundary-card.is-out {
@@ -733,7 +733,7 @@
         overflow-x: auto;
       }
       .matrix-table {
-        min-width: 660px;
+        min-width: 680px;
       }
     }
 
@@ -759,7 +759,7 @@
       <a href="#loop">三步闭环与总览</a>
       <a href="#existing">现有 Skill 底座</a>
       <a href="#roadmap">下一步补齐</a>
-      <a href="#boundary">服务边界声明</a>
+      <a href="#boundary">技术生态 vs 营销边界</a>
     </nav>
   </div>
 </header>
@@ -767,16 +767,17 @@
 <main class="container">
   <!-- Hero -->
   <section class="hero">
-    <div class="hero-eyebrow">用户体验团队 · 体验侧 GEO / AI 时代开发者体验（AX）</div>
+    <div class="hero-eyebrow">用户体验团队 · 官网与技术生态 AI 亲和（AX / Developer Experience）</div>
     <h1>面向技术平台的 UX 体验侧 GEO 服务框架与现状盘点</h1>
     <p class="hero-lead">
-      面向<strong>昇腾、华为云</strong>等技术平台，UX 团队不做营销侧的“PR 发稿与声量采买”，而是聚焦<strong>开发者通过 AI 助手（Cursor、Claude、DeepSeek、豆包等）查文档、选型、排障的全链路体验</strong>。
-      本文按 UX 专属的<strong>「测 → 改 → 验」三步闭环</strong>，盘点
+      对于<strong>昇腾、华为云</strong>等技术平台，开发者借助 AI 助手（Cursor、Claude、DeepSeek、豆包等）写代码、查参数、排障时，依赖的“官方知识面”不仅在主站官网，更分布在
+      <strong>官网文档 + GitCode/GitHub 开源仓 + 开发者社区</strong>构成的整个技术生态中。
+      UX 团队不做营销侧的“PR 发稿与声量采买”，而是聚焦<strong>官方多端技术生态的 AI 可用性与体验闭环</strong>——按<strong>「测 → 改 → 验」</strong>盘点
       <a href="https://liminshuo.github.io/ascend-ai/skills.html" target="_blank" rel="noopener">ascend-ai / skills.html</a>
-      已沉淀的能力底座与下一步最值得补齐的 3 项核心缺口。
+      的现有底座与待补缺口。
     </p>
     <div class="hero-meta">
-      <span><strong>服务对象：</strong>昇腾、华为云等开发者与技术平台</span>
+      <span><strong>服务范围：</strong>官网 + 文档中心 + GitCode 开源仓 + 开发者社区</span>
       <span><strong>盘点基准：</strong><a href="https://liminshuo.github.io/ascend-ai/skills.html" target="_blank" rel="noopener">ascend-ai / skills.html</a></span>
       <span><strong>更新日期：</strong>2026-11-23</span>
     </div>
@@ -787,22 +788,22 @@
     <div class="kpi-card">
       <div class="kpi-label">UX 核心服务闭环</div>
       <div class="kpi-value accent-blue">测 → 改 → 验</div>
-      <div class="kpi-sub">任务可用性诊断、官网 AI 亲和设计、改版前后复测</div>
+      <div class="kpi-sub">跨触点任务诊断、多端生态 AI 亲和设计、复测闭环</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">已沉淀通用亲和 Skill</div>
-      <div class="kpi-value accent-green">7 个</div>
-      <div class="kpi-sub">另含 2 个 CANN 专属学习路径导流工具</div>
+      <div class="kpi-label">已沉淀 Skill 资产</div>
+      <div class="kpi-value accent-green">7 + 2 个</div>
+      <div class="kpi-sub">7 个官网技术亲和工具 + 2 个社区/GitCode 路径工具</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">当前已扎实环节</div>
-      <div class="kpi-value accent-green">「改」的技术底座</div>
-      <div class="kpi-sub">站内可发现性、单页 Markdown 与组件亲和</div>
+      <div class="kpi-value accent-green">官网技术底座</div>
+      <div class="kpi-sub">入口可发现性、单页 Markdown 与组件亲和</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">下一步重点补齐</div>
-      <div class="kpi-value accent-amber">3 项核心能力</div>
-      <div class="kpi-sub">AI 任务实测、面向 AI 的 IA/内容规范、前后复测闭环</div>
+      <div class="kpi-value accent-amber">生态化升级</div>
+      <div class="kpi-sub">跨触点任务实测、GitCode/多端 IA 规范、复测闭环</div>
     </div>
   </section>
 
@@ -811,12 +812,12 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">一、UX 体验侧 GEO 三步闭环与能力覆盖总览</h2>
-        <p class="section-desc">只保留真正长在 UX 能力树上、且能直接向昇腾 / 华为云业务方证明价值的核心模块。</p>
+        <p class="section-desc">从“只做官网单站”升级为“官网 + GitCode + 社区”多端技术生态，全部长在 UX 能力树上。</p>
       </div>
       <div class="filter-bar" role="group" aria-label="按当前状态筛选">
-        <button class="filter-btn active" data-filter="all">全部能力 (5)</button>
+        <button class="filter-btn active" data-filter="all">全部能力 (6)</button>
         <button class="filter-btn" data-filter="done">已有强项 (2)</button>
-        <button class="filter-btn" data-filter="todo">待补齐 / 补强 (3)</button>
+        <button class="filter-btn" data-filter="todo">待补齐 / 扩展 (4)</button>
       </div>
     </div>
 
@@ -826,24 +827,24 @@
           <span class="loop-step-num">STEP 01 · 测</span>
           <span class="badge badge-red">优先补齐</span>
         </div>
-        <h3>AI 任务可用性诊断</h3>
-        <p>用真实开发者任务实测主流 AI 回答，定位官网知识供给断点、幻觉根因与竞品（CUDA / AWS）体验差距，为改版立项提供硬证据。</p>
+        <h3>跨触点 AI 任务可用性诊断</h3>
+        <p>用真实开发/选型/排障任务实测主流 AI，不仅看任务成不成功，更做<strong>引用源溯源</strong>：看 AI 引了官网、GitCode、社区，还是第三方过时博客。</p>
       </article>
       <article class="loop-step is-done">
         <div class="loop-step-top">
           <span class="loop-step-num">STEP 02 · 改</span>
-          <span class="badge badge-green">已有扎实底座</span>
+          <span class="badge badge-green">官网底座已成 · 扩展生态</span>
         </div>
-        <h3>官网与文档 AI 亲和设计</h3>
-        <p>从爬虫与索引入口、单页与组件可读性，延伸到面向 AI 的信息架构（IA）与结构化内容规范，让官方知识“找得到、读得准”。</p>
+        <h3>多端技术生态 AI 亲和设计</h3>
+        <p>在官网 <code>llms.txt</code> / Markdown / 组件亲和基础上，延伸至 <strong>GitCode 仓库结构、README 规范、多端版本口径一致性</strong>与面向 AI 的信息架构（IA）。</p>
       </article>
       <article class="loop-step is-next">
         <div class="loop-step-top">
           <span class="loop-step-num">STEP 03 · 验</span>
           <span class="badge badge-amber">待补齐闭环</span>
         </div>
-        <h3>改版前后复测与自检</h3>
-        <p>用同一任务集做 Before / After 对照，量化官方信源引用率与答案准确率提升，并把走查工具沉淀为文档 / 前端上线前卡点。</p>
+        <h3>生态级前后复测与自检</h3>
+        <p>同一任务集做 Before / After 对照，量化官网与 GitCode 等官方生态源整体的命中率与准确率提升，并沉淀为发布前自检包。</p>
       </article>
     </div>
 
@@ -851,18 +852,18 @@
       <table class="matrix-table">
         <thead>
           <tr>
-            <th style="width: 11%;">所属环节</th>
+            <th style="width: 10%;">环节</th>
             <th style="width: 22%;">UX 核心能力项</th>
             <th style="width: 13%;">当前状态</th>
-            <th style="width: 16%;">覆盖进度</th>
-            <th style="width: 19%;">现有对应 Skill</th>
-            <th style="width: 19%;">当前现状 / 补齐重点</th>
+            <th style="width: 15%;">覆盖进度</th>
+            <th style="width: 20%;">现有对应 Skill</th>
+            <th style="width: 20%;">当前现状 / 补齐重点</th>
           </tr>
         </thead>
         <tbody>
           <tr data-status="todo">
             <td><strong>① 测</strong></td>
-            <td><strong>开发者 × AI 任务可用性实测</strong></td>
+            <td><strong>跨触点任务可用性与引用溯源</strong></td>
             <td><span class="badge badge-red">待补齐</span></td>
             <td>
               <div class="progress-wrap">
@@ -871,7 +872,7 @@
               </div>
             </td>
             <td><code>/geo-checklist-audit</code>（仅站内静态体检）</td>
-            <td>缺面向主流 AI 的真实任务提问实测与竞品（CUDA/AWS）差距归因</td>
+            <td>缺面向主流 AI 的真实任务实测、引用源分布（官网 vs GitCode vs 外部旧帖）及竞品对标</td>
           </tr>
           <tr data-status="done">
             <td><strong>② 改</strong></td>
@@ -884,11 +885,11 @@
               </div>
             </td>
             <td><code>/robots-txt-audit</code> <code>/sitemap-audit</code> <code>/llms-txt-generate</code></td>
-            <td>已完整覆盖入口可达、爬虫策略、路径清单与 <code>llms.txt</code> 生成</td>
+            <td>已完整覆盖主站爬虫策略、路径清单核验与 <code>llms.txt</code> 生成</td>
           </tr>
           <tr data-status="done">
             <td><strong>② 改</strong></td>
-            <td><strong>单页正文与交互组件亲和</strong></td>
+            <td><strong>官网单页正文与组件亲和</strong></td>
             <td><span class="badge badge-green">已有强项</span></td>
             <td>
               <div class="progress-wrap">
@@ -901,20 +902,33 @@
           </tr>
           <tr data-status="todo">
             <td><strong>② 改</strong></td>
-            <td><strong>面向 AI 的信息架构（IA）与内容规范</strong></td>
+            <td><strong>GitCode 开源仓与社区生态亲和</strong></td>
+            <td><span class="badge badge-amber">已起步 · 待体系化</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-mid" style="width: 25%;"></div></div>
+                <span>~25%</span>
+              </div>
+            </td>
+            <td><code>/learn-cann</code> <code>/cann-learning-journey-gitcode</code>（目前偏面向人的导流）</td>
+            <td>需从“人读学习路径”延伸出面向 AI 的仓库 README 规范、目录索引、Sample 自包含与 Issue 排障沉淀规范</td>
+          </tr>
+          <tr data-status="todo">
+            <td><strong>② 改</strong></td>
+            <td><strong>多端信息架构（IA）与版本口径统一</strong></td>
             <td><span class="badge badge-amber">待补强</span></td>
             <td>
               <div class="progress-wrap">
-                <div class="progress-track"><div class="progress-fill fill-mid" style="width: 30%;"></div></div>
-                <span>~30%</span>
+                <div class="progress-track"><div class="progress-fill fill-mid" style="width: 20%;"></div></div>
+                <span>~20%</span>
               </div>
             </td>
             <td><span style="color: var(--ink-muted);">散落在原则页，缺专项 Skill</span></td>
-            <td>补齐多版本标识、参数/报错结构化模板、Schema.org 基础标记与跨端（官网/GitCode）口径核对</td>
+            <td>解决官网、文档、GitCode 间版本混淆（如 CANN 7.0 vs 8.0）与参数/报错结构化模板问题</td>
           </tr>
           <tr data-status="todo">
             <td><strong>③ 验</strong></td>
-            <td><strong>改版前后复测与上线前自检闭环</strong></td>
+            <td><strong>生态级前后复测与上线自检闭环</strong></td>
             <td><span class="badge badge-red">待补齐</span></td>
             <td>
               <div class="progress-wrap">
@@ -923,7 +937,7 @@
               </div>
             </td>
             <td><span style="color: var(--ink-muted);">暂无对比复测工具</span></td>
-            <td>建立改版前后官方源引用率、准确率与幻觉降幅对比报告，输出上线前走查包</td>
+            <td>对比改造前后官网 + GitCode 整体引用率与准确率变化，沉淀为团队发布前走查包</td>
           </tr>
         </tbody>
       </table>
@@ -935,7 +949,7 @@
     <div class="section-head">
       <div>
         <h2 class="section-title">二、现有能力盘点：skills.html 已沉淀的底座</h2>
-        <p class="section-desc">目前团队已经在「② 改：站内技术亲和与页面可读性」上打下了非常扎实的工程化工具基础。</p>
+        <p class="section-desc">目前不仅沉淀了扎实的官网技术亲和工具，也已经通过学习路径工具初步触达了 GitCode 仓库生态。</p>
       </div>
     </div>
 
@@ -1014,8 +1028,8 @@
 
       <div class="skill-group">
         <div class="skill-group-head">
-          <h3>特定业务场景工具</h3>
-          <span class="badge badge-slate">CANN 学习导流 · 非通用底座</span>
+          <h3>多端生态触点探索</h3>
+          <span class="badge badge-amber">已触达 GitCode · 可向 AI 亲和延伸</span>
         </div>
         <div class="skill-item">
           <div class="skill-item-top">
@@ -1029,81 +1043,102 @@
             <span class="skill-item-name">生成 CANN 学习路径（GitCode）</span>
             <code>/cann-learning-journey-gitcode</code>
           </div>
-          <p class="skill-item-desc">按 GitCode <code>cann-learning-hub</code> 实时目录生成学习路径地图，直达仓库课程文件。</p>
+          <p class="skill-item-desc">按 GitCode <code>cann-learning-hub</code> 实时目录生成学习路径地图，已打通仓库目录解析，可进一步衍生出“仓库 AI 亲和体检”能力。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 3: Next 3 Core Gaps for UX -->
+  <!-- Section 3: Next 4 Core Gaps for UX -->
   <section id="roadmap" class="section">
     <div class="section-head">
       <div>
-        <h2 class="section-title">三、下一步最值得 UX 补齐的 3 项核心缺口</h2>
-        <p class="section-desc">聚焦高杠杆、强 UX 属性的能力，避免把精力消耗在市场营销或纯商业咨询领域。</p>
+        <h2 class="section-title">三、下一步最值得 UX 补齐的 4 项核心能力</h2>
+        <p class="section-desc">兼顾官网与 GitCode / 社区生态，聚焦高杠杆、强 UX 属性的设计与评测能力。</p>
       </div>
     </div>
 
     <div class="gap-list">
       <div class="gap-card p0">
         <div class="gap-head">
-          <h3 class="gap-title">1. 补齐「测」：开发者 × AI 任务可用性实测体系</h3>
+          <h3 class="gap-title">1. 补齐「测」：跨触点开发者 × AI 任务可用性与引用溯源</h3>
           <span class="badge badge-red">P0 · 最高优先级</span>
         </div>
         <div class="gap-cols">
           <div>
             <div class="gap-col-label">为什么 UX 必须补</div>
-            <p>没有任务实测，业务方很难理解“改 <code>llms.txt</code> 和 Markdown 到底有什么用”。实测能直接暴露开发者问 AI 时的卡点与幻觉，给 UX 改版提供不可反驳的立项证据。</p>
+            <p>AI 写代码和排障时经常优先引用 GitCode 仓库或第三方旧帖而非官网。只有实测任务并拆解引用来源，才能精准定位“该改官网、该修 GitCode，还是该补社区”。</p>
           </div>
           <div>
             <div class="gap-col-label">具体做什么</div>
-            <p>沉淀昇腾 / 华为云高频真实任务集（环境搭建、算子迁移、报错排障、云产品选型），在主流 AI 中实测任务成功率、官方源引用率与竞品（CUDA / AWS）差距。</p>
+            <p>建立昇腾 / 华为云高频任务集（装环境、迁算子、查报错、选产品），实测主流 AI 任务成功率、官方生态源（官网+GitCode+社区）引用占比及竞品差距。</p>
           </div>
           <div>
             <div class="gap-col-label">可沉淀的交付 / Skill</div>
-            <p>开发者任务 Prompt 评测集 + 跨模型任务可用性诊断报告（精准定位是缺文档、登录墙、组件遮挡还是版本混淆）。</p>
+            <p>跨模型任务评测集 + 引用源分布与体验断点诊断报告（定位缺文档、登录墙、组件遮挡或仓库信息过时）。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap-card p0">
+        <div class="gap-head">
+          <h3 class="gap-title">2. 扩展「改」：GitCode 开源仓与社区的 AI 亲和设计规范</h3>
+          <span class="badge badge-red">P0 · 生态高杠杆</span>
+        </div>
+        <div class="gap-cols">
+          <div>
+            <div class="gap-col-label">为什么 UX 必须补</div>
+            <p>对 Cursor / Coding Agent 来说，GitCode 仓库里的 README、Sample 目录和 Issue 往往比官网更直接。仓库结构混乱或缺少版本声明，会直接导致 AI 生成不可用代码。</p>
+          </div>
+          <div>
+            <div class="gap-col-label">具体做什么</div>
+            <p>制定仓库级 AI 亲和规范：根 README 的环境/硬件/CANN 版本声明、清晰目录索引（甚至仓库级 <code>llms.txt</code>）、Sample 代码自包含性、高频 Issue 的闭环沉淀模板。</p>
+          </div>
+          <div>
+            <div class="gap-col-label">可沉淀的交付 / Skill</div>
+            <p>GitCode 仓库 AI 亲和体检 Skill（基于现有 GitCode 目录解析能力扩展，自动扫描 README 完整性、死链与版本标注缺失）。</p>
           </div>
         </div>
       </div>
 
       <div class="gap-card p1">
         <div class="gap-head">
-          <h3 class="gap-title">2. 补强「改」：面向 AI 的信息架构（IA）与结构化内容规范</h3>
+          <h3 class="gap-title">3. 补强「改」：跨端信息架构（IA）与版本口径一致性</h3>
           <span class="badge badge-amber">P1 · UX 核心壁垒</span>
         </div>
         <div class="gap-cols">
           <div>
             <div class="gap-col-label">为什么 UX 必须补</div>
-            <p>现有 <code>/html-to-md</code> 解决了“格式干净”，但还没解决“内容结构清晰、版本不打架”。技术平台文档最容易让 AI 产生幻觉的根因，往往是信息架构与内容口径混乱。</p>
+            <p>昇腾 / 华为云最常见的 AI 幻觉根因，是官网文档、GitCode 示例仓与社区帖子处于不同版本且互不指向，导致 AI 把旧版参数和新版接口混在一起。</p>
           </div>
           <div>
             <div class="gap-col-label">具体做什么</div>
-            <p>定义核心页面（产品概览、安装指南、API、报错排障）的 AI 友好内容模板：强制显式版本号、前置条件、最小可运行示例、结构化参数表与 Schema.org 基础标记。</p>
+            <p>定义核心页面（产品、安装、API、排障）的 AI 友好结构化模板；规范官网 ↔ GitCode ↔ 社区之间的双向互链与显式版本号/生效时间标注。</p>
           </div>
           <div>
             <div class="gap-col-label">可沉淀的交付 / Skill</div>
-            <p>核心页面结构化内容走查 Skill（检查版本标识、结构化字段完整性、官网与 GitCode README 口径一致性）。</p>
+            <p>多端内容结构与口径一致性走查规范（含 Schema.org 基础标记与参数/报错结构化检查）。</p>
           </div>
         </div>
       </div>
 
       <div class="gap-card p1">
         <div class="gap-head">
-          <h3 class="gap-title">3. 补齐「验」：改版前后对照复测与上线前自检闭环</h3>
+          <h3 class="gap-title">4. 补齐「验」：生态级前后复测与上线前自检闭环</h3>
           <span class="badge badge-amber">P1 · 价值证明</span>
         </div>
         <div class="gap-cols">
           <div>
             <div class="gap-col-label">为什么 UX 必须补</div>
-            <p>把 UX 交付从“输出一套规范文档”升级为“交付可量化的体验提升”，同时让文档与前端团队能在发布前自助跑通亲和检查，避免改完又退化。</p>
+            <p>把 UX 交付从“给规范”升级为“交付可量化的体验提升”，同时让文档、前端和开源仓维护者能在发布前自助跑通亲和检查。</p>
           </div>
           <div>
             <div class="gap-col-label">具体做什么</div>
-            <p>在核心文档完成 AI 亲和改造前后，用同一组任务集跑 Before / After 对比；将 <code>/page-affinity-probe</code> 等 Skill 封装成上线前设计走查清单。</p>
+            <p>改造前后用同一任务集跑 Before / After 对照；将 <code>/page-affinity-probe</code> 与仓库体检 Skill 打包为上线前设计走查工具。</p>
           </div>
           <div>
             <div class="gap-col-label">可沉淀的交付 / Skill</div>
-            <p>改版前后 AI 体验对比报告模板（官方源命中率、答案准确率、幻觉降幅）+ 研发 / 文档上线前自检包。</p>
+            <p>改版前后 AI 体验对比报告模板（官方生态源命中率、准确率、幻觉降幅）+ 研发 / 文档 / 开源维护者自检包。</p>
           </div>
         </div>
       </div>
@@ -1114,32 +1149,34 @@
   <section id="boundary" class="section">
     <div class="section-head">
       <div>
-        <h2 class="section-title">四、服务边界声明：哪些轻度协同、哪些明确不做</h2>
-        <p class="section-desc">对外沟通时清晰划界，避免被业务方或市场部误解为“全案营销 GEO”，把精力集中在 UX 最有优势的战场。</p>
+        <h2 class="section-title">四、划清生态边界：做「技术知识生态」，不做「营销公关生态」</h2>
+        <p class="section-desc">扩展到生态侧并不意味着什么都做，核心是区分“开发者依赖的技术知识触点”与“市场公关的营销触点”。</p>
       </div>
     </div>
 
     <div class="boundary-grid">
-      <article class="boundary-card is-collab">
+      <article class="boundary-card is-tech-eco">
         <div class="boundary-head">
-          <h3>轻度协同（留好接口，不大包大揽）</h3>
-          <span class="badge badge-amber">协同接口</span>
+          <h3>技术知识生态（UX 主场 · 应该管）</h3>
+          <span class="badge badge-green">主责 + 赋能</span>
         </div>
         <ul class="boundary-list">
-          <li><strong>开发者站外核心触点一致性：</strong>在任务实测中若发现官网与 GitCode / GitHub README、官方社区帖子口径冲突，提出统一信息结构的 UX 建议，但不承接站外社区日常运营。</li>
-          <li><strong>研发与文档团队赋能：</strong>将现有走查 Skill 提供给前端与文档团队作为上线前自检工具，但不由 UX 承担全公司级组织架构重构。</li>
+          <li><strong>官网与文档中心：</strong>可发现性（<code>robots / sitemap / llms.txt</code>）、组件与 Markdown 亲和、面向 AI 的 IA 与版本结构化。</li>
+          <li><strong>GitCode / GitHub 官方开源仓：</strong>仓库目录索引、README 信息架构、版本与依赖显式标注、Sample 自包含性与 Issue 排障闭环规范。</li>
+          <li><strong>官方开发者社区 / 论坛：</strong>精华排障帖、官方 FAQ 的结构化与可索引性，以及官网 ↔ GitCode ↔ 社区的互链一致性。</li>
+          <li><strong>落地协同方式：</strong>UX 输出诊断报告、规范模板与自检 Skill，赋能文档、前端及开源维护团队落地（无需 UX 代写全部代码或日常运营社区）。</li>
         </ul>
       </article>
 
       <article class="boundary-card is-out">
         <div class="boundary-head">
-          <h3>明确不做（确实超纲，交由其他团队）</h3>
+          <h3>营销与商业生态（明确超纲 · 不做）</h3>
           <span class="badge badge-slate">不越界</span>
         </div>
         <ul class="boundary-list">
-          <li><strong>站外 PR 发稿、媒体采买与口碑控评：</strong>去知乎、行业媒体、KOL 铺软文抢品牌曝光，属于市场 / 公关部主场。</li>
-          <li><strong>商业预算分配、投流 ROI 与竞争定价：</strong>SEO vs. GEO vs. 广告投放预算切分与 CAC 测算，属于战略部与增长团队。</li>
-          <li><strong>法务合规、负面公关与竞品黑稿应对：</strong>UX 仅在实测撞见严重幻觉或错误信息时作为线索上报，不承接公关纠偏 SOP。</li>
+          <li><strong>站外 PR 发稿与媒体采买：</strong>去科技媒体、KOL、知乎/小红书铺软文抢品牌声量，属于市场 / 公关部主场。</li>
+          <li><strong>商业预算分配与投流 ROI：</strong>SEO vs. GEO vs. 广告投放预算切分、CAC 测算与产品定价，属于战略部与增长团队。</li>
+          <li><strong>外部舆情控评与法务公关：</strong>UX 在任务实测中撞见严重幻觉或恶意错误信息时，仅作为“问题线索”上报，不承接公关纠偏 SOP。</li>
         </ul>
       </article>
     </div>
@@ -1147,22 +1184,22 @@
     <!-- Executive Takeaway -->
     <div class="takeaway">
       <div class="takeaway-eyebrow">Executive Takeaway · 一句话定位</div>
-      <h2>对昇腾 / 华为云：把 UX 体验侧 GEO 的「测 → 改 → 验」三步闭环做深做透</h2>
+      <h2>立足 UX 专业，守护「官网 + GitCode + 社区」全技术生态的 AI 体验</h2>
       <p>
-        我们不是去做抢品牌曝光的营销型 GEO，而是立足 UX 专业，解决<strong>开发者借助 AI 使用官方平台时的端到端体验问题</strong>。
-        目前 <code>skills.html</code> 已经在「② 改」的站内技术亲和上打好了扎实底座；下一步只需补齐「① 测（AI 任务可用性诊断）」「② 改（面向 AI 的 IA/内容规范）」和「③ 验（改版前后复测）」，就能形成一套完整、可量化、且完全长在 UX 能力树上的高价值服务。
+        对昇腾、华为云这类平台，体验侧 GEO 的主战场不止在主站官网，更在开发者高频调用的 <strong>GitCode 开源仓与社区知识面</strong>。
+        目前 <code>skills.html</code> 已经建好了官网技术亲和底座，也通过 <code>/cann-learning-journey-gitcode</code> 迈出了连接 GitCode 的第一步；下一步围绕<strong>「测（跨触点诊断溯源）→ 改（官网 + GitCode 生态亲和与 IA 统一）→ 验（前后复测闭环）」</strong>补齐能力，就能形成一套不越界、不可替代、且业务方看得见价值的 UX 核心服务体系。
       </p>
       <div class="takeaway-flow" aria-label="UX 体验侧 GEO 三步闭环">
-        <span class="flow-step">① 测：AI 任务可用性诊断（P0 待补）</span>
+        <span class="flow-step">① 测：跨触点任务诊断与溯源（P0）</span>
         <span class="flow-arrow">→</span>
-        <span class="flow-step done">② 改：官网 AI 亲和设计（底座已成，补 IA/内容规范）</span>
+        <span class="flow-step done">② 改：官网底座已成 + 扩展 GitCode 与多端 IA（P0/P1）</span>
         <span class="flow-arrow">→</span>
-        <span class="flow-step">③ 验：改版前后复测闭环（P1 待补）</span>
+        <span class="flow-step">③ 验：生态级前后复测闭环（P1）</span>
       </div>
     </div>
 
     <p class="footer-note">
-      UX 体验侧 GEO 服务框架与 ascend-ai / skills.html 能力盘点 · 2026-11-23
+      UX 体验侧 GEO 服务框架（官网 + 技术生态版）· 对标 ascend-ai / skills.html · 2026-11-23
     </p>
   </section>
 </main>
