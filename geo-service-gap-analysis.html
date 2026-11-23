@@ -624,6 +624,146 @@
       margin: 0;
     }
 
+    /* UX Scope Section */
+    .scope-callout {
+      background: linear-gradient(135deg, #eff8ff 0%, #f8fafc 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scope-callout-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .scope-callout p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .scope-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scope-card.tier-must { border-top-color: #12b76a; }
+    .scope-card.tier-collab { border-top-color: #f79009; }
+    .scope-card.tier-out { border-top-color: #98a2b3; }
+
+    .scope-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scope-card h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .scope-card-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .scope-list {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 13.4px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .scope-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .loop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .loop-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+
+    .loop-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .loop-step {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .loop-step.is-active {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .loop-step-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .loop-step.is-active .loop-step-tag {
+      color: var(--green-ink);
+    }
+
+    .loop-step h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .loop-step p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
     /* Comparison Table */
     .compare-grid {
       display: grid;
@@ -707,7 +847,9 @@
       }
       .module-grid,
       .skill-group-grid,
-      .gap-cols {
+      .gap-cols,
+      .scope-grid,
+      .loop-steps {
         grid-template-columns: 1fr;
       }
     }
@@ -753,6 +895,7 @@
       <a href="#framework">GEO 六大模块</a>
       <a href="#existing">现有 Skill 盘点</a>
       <a href="#gaps">五大核心缺口</a>
+      <a href="#ux-scope">UX 边界与定位</a>
       <a href="#compare">咨询 vs 代理商</a>
     </nav>
   </div>
@@ -1232,11 +1375,95 @@
     </div>
   </section>
 
-  <!-- Section 4: Consulting vs Agency -->
+  <!-- Section 4: UX Team Scope & Positioning -->
+  <section id="ux-scope" class="section">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">四、UX 团队的合理边界：面向昇腾 / 华为云，哪些该做、哪些不该做？</h2>
+        <p class="section-desc">战略咨询口径的 GEO 有一半对 UX 属于“超纲”；但只停留在站内技术规范又“做窄了”。核心是找准 UX 不可替代的生态位。</p>
+      </div>
+    </div>
+
+    <div class="scope-callout">
+      <div class="scope-callout-title">核心定位：不做“营销侧 GEO（抢曝光、刷声量）”，占领“体验侧 GEO / AI 时代开发者体验（AX）”</div>
+      <p>
+        面向<strong>昇腾、华为云</strong>这类技术平台客户，UX 团队最稳的叙事不是去和市场部抢 PR 发稿或预算分配，而是聚焦<strong>“当开发者通过 AI 助手（Cursor、Claude、DeepSeek、豆包等）查文档、选型、排障时，如何保证官方体验顺畅、准确、少踩坑”</strong>。
+      </p>
+    </div>
+
+    <div class="scope-grid">
+      <article class="scope-card tier-must">
+        <div class="scope-card-head">
+          <div>
+            <h3>第一层：必须包含</h3>
+            <div class="scope-card-sub">UX 核心主场 · 最大壁垒</div>
+          </div>
+          <span class="badge badge-green">主责</span>
+        </div>
+        <ul class="scope-list">
+          <li><strong>官网与文档的 AI 亲和设计（继续做深）：</strong>在现有 <code>robots / sitemap / llms.txt / Markdown / 组件亲和</code> 基础上，补强<strong>面向 AI 的信息架构（IA）与内容设计规范</strong>（如多版本区分、参数表与报错码结构化字段）。</li>
+          <li><strong>AI 辅助下的开发者任务可用性实测（强烈建议补齐）：</strong>用真实高频任务（装环境、迁算子、查报错、做选型）实测主流 AI 回答，定位官网知识断点与竞品（CUDA / AWS）体验差距——这是传统可用性测试的自然延伸，也是证明改版价值的硬证据。</li>
+          <li><strong>改版前后的轻量化复测闭环：</strong>用同一组任务做 Before / After 对照，验证官方信源命中率、答案准确度与幻觉下降幅度。</li>
+        </ul>
+      </article>
+
+      <article class="scope-card tier-collab">
+        <div class="scope-card-head">
+          <div>
+            <h3>第二层：轻度协同</h3>
+            <div class="scope-card-sub">留好接口 · 不必大包大揽</div>
+          </div>
+          <span class="badge badge-amber">协同</span>
+        </div>
+        <ul class="scope-list">
+          <li><strong>开发者核心站外触点一致性：</strong>在评测中指出官网文档与 GitCode / GitHub README、官方社区帖子之间的口径冲突，提出信息结构统一建议，但不承接站外社区日常运营。</li>
+          <li><strong>研发 / 文档团队的发布卡点工具：</strong>把现有的 <code>/page-affinity-probe</code> 等 Skill 包装为上线前自检工具赋能前端与文档团队，但不由 UX 承担全公司组织架构重构。</li>
+        </ul>
+      </article>
+
+      <article class="scope-card tier-out">
+        <div class="scope-card-head">
+          <div>
+            <h3>第三层：明确不包含</h3>
+            <div class="scope-card-sub">确实超纲 · 交由专业团队</div>
+          </div>
+          <span class="badge badge-slate">不做</span>
+        </div>
+        <ul class="scope-list">
+          <li><strong>站外 PR 发稿、媒体采买与口碑控评：</strong>去知乎、媒体、KOL 铺软文抢品牌曝光，属于市场 / 公关部主场。</li>
+          <li><strong>商业预算分配、投流 ROI 与竞争定价：</strong>SEO vs. GEO vs. 广告预算怎么切、CAC 怎么算，属于战略部与增长团队。</li>
+          <li><strong>法务合规、负面公关与竞品黑稿应对：</strong>UX 仅在实测撞见严重幻觉或错误信息时作为“问题线索”上报，不承接公关纠偏 SOP。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="loop-card">
+      <h3 class="loop-title">面向昇腾 / 华为云的 UX 三步叙事闭环（全部长在 UX 能力树上）</h3>
+      <div class="loop-steps">
+        <div class="loop-step">
+          <div class="loop-step-tag">STEP 01 · 待补齐</div>
+          <h4>① 测：AI 任务可用性诊断</h4>
+          <p>用真实开发者任务实测主流 AI 回答，定位官网知识供给断点与竞品体验差距，为改版立项提供硬证据。</p>
+        </div>
+        <div class="loop-step is-active">
+          <div class="loop-step-tag">STEP 02 · 现有强项</div>
+          <h4>② 改：官网 AI 亲和设计</h4>
+          <p>从信息架构、组件亲和、技术可发现（<code>llms.txt</code> / Markdown）与内容模板落地改造。</p>
+        </div>
+        <div class="loop-step">
+          <div class="loop-step-tag">STEP 03 · 待补齐</div>
+          <h4>③ 验：改版前后复测闭环</h4>
+          <p>同一任务集前后复测官方源引用率、答案准确率与幻觉降幅，量化证明体验改造的真实收益。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Consulting vs Agency -->
   <section id="compare" class="section">
     <div class="section-head">
       <div>
-        <h2 class="section-title">四、延伸参考：战略咨询公司 vs. 传统代理商做 GEO 的区别</h2>
+        <h2 class="section-title">五、延伸参考：战略咨询公司 vs. 传统代理商做 GEO 的区别</h2>
         <p class="section-desc">理解不同服务方的定位边界，有助于明确自建工具与外采服务的分工。</p>
       </div>
     </div>
@@ -1273,20 +1500,16 @@
     <!-- Executive Takeaway -->
     <div class="takeaway">
       <div class="takeaway-eyebrow">Executive Takeaway · 一句话定位总结</div>
-      <h2>从「站内技术亲和工具包」迈向「全链路 GEO 增长体系」</h2>
+      <h2>不背“全案营销 GEO”包袱，把 UX 三步闭环做深做透</h2>
       <p>
-        <code>skills.html</code> 目前是一套非常扎实的<strong>「官网技术亲和 / AI 可读性（On-site Technical GEO）」自动化工具包</strong>——已经很好地解决了“AI 来抓官网时，门开没开、路指清没清、正文干不干净”的问题；而要对标战略咨询公司的完整 GEO 服务，还需要向上补齐<strong>输出侧实测诊断、商业优先级、站外信源与内容口径，以及组织治理与效果归因闭环</strong>。
+        <code>skills.html</code> 目前已经打好了<strong>「官网技术亲和 / AI 可读性（On-site Technical GEO）」</strong>的扎实底座；面向昇腾、华为云等技术平台，UX 团队无需硬揽 PR 铺量、商业预算与法务公关，只需向上补齐<strong>「AI 任务可用性诊断」</strong>与<strong>「改版前后复测闭环」</strong>，即可形成完整、可量化、且完全长在 UX 能力树上的高价值服务。
       </p>
-      <div class="takeaway-flow" aria-label="GEO 全链路演进路径">
-        <span class="flow-step">① 大模型输出实测（待补）</span>
+      <div class="takeaway-flow" aria-label="UX 体验侧 GEO 三步演进路径">
+        <span class="flow-step">① 测：AI 任务可用性诊断（待补）</span>
         <span class="flow-arrow">→</span>
-        <span class="flow-step">② 商业优先级定位（待补）</span>
+        <span class="flow-step done">② 改：官网 AI 亲和设计（已扎实）</span>
         <span class="flow-arrow">→</span>
-        <span class="flow-step done">③ 站内技术亲和（已扎实）</span>
-        <span class="flow-arrow">→</span>
-        <span class="flow-step">④ 站外信源与实体内容（待补）</span>
-        <span class="flow-arrow">→</span>
-        <span class="flow-step">⑤ 组织治理与归因闭环（待补）</span>
+        <span class="flow-step">③ 验：改版前后复测闭环（待补）</span>
       </div>
     </div>
 
