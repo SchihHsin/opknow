@@ -884,11 +884,11 @@
       <table class="matrix-table">
         <thead>
           <tr>
-            <th style="width: 9%;">环节</th>
-            <th style="width: 21%;">UX 核心能力项</th>
-            <th style="width: 18%;">已有研究 / 方法论</th>
-            <th style="width: 18%;">已有 Skill 工具</th>
-            <th style="width: 14%;">当前状态</th>
+            <th style="width: 8%;">环节</th>
+            <th style="width: 20%;">UX 核心能力项</th>
+            <th style="width: 13%;">当前状态</th>
+            <th style="width: 16%;">覆盖进度</th>
+            <th style="width: 23%;">已有资产（研究 / Skill）</th>
             <th style="width: 20%;">真正剩下的缺口</th>
           </tr>
         </thead>
@@ -896,49 +896,79 @@
           <tr data-status="todo">
             <td><strong>① 测</strong></td>
             <td><strong>任务级 AI 可用性与引用溯源</strong></td>
-            <td><code>17</code> 热力图 · <code>18</code> 指标定义 · <code>ascend_geo_checklist</code> 引用测试集</td>
-            <td><code>/geo-checklist-audit</code>（仅静态体检）</td>
             <td><span class="badge badge-amber">研究强 · 工具缺</span></td>
-            <td>研究方法很重，尚未沉淀为可对新产品线快速复用的自动化快测 Skill</td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-mid" style="width: 50%;"></div></div>
+                <span>~50%</span>
+              </div>
+            </td>
+            <td><strong>研究：</strong><code>17</code> 热力图 · <code>18</code> 指标 · <code>ascend_geo_checklist</code><br><strong>工具：</strong><code>/geo-checklist-audit</code>（静态）</td>
+            <td>研究方法已成，缺可对新产品线快速复用的自动化快测 Skill</td>
           </tr>
           <tr data-status="done">
             <td><strong>① 测</strong></td>
             <td><strong>根因诊断与 Agent 机制拆解</strong></td>
-            <td><code>19</code> 七大问题与 UX 发力点 · <code>20</code> 人机旅程与检索成本</td>
-            <td><span style="color: var(--ink-muted);">研究报告形式</span></td>
             <td><span class="badge badge-green">研究已扎实</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-high" style="width: 80%;"></div></div>
+                <span>~80%</span>
+              </div>
+            </td>
+            <td><strong>研究：</strong><code>19</code> 七大问题与发力点 · <code>20</code> 人机旅程与检索成本</td>
             <td>可提炼为标准化“体验断点诊断报告模板”直接对外交付</td>
           </tr>
           <tr data-status="done">
             <td><strong>② 改</strong></td>
             <td><strong>官网入口、Markdown 与组件亲和</strong></td>
-            <td><code>ascend_geo_checklist</code>（可达/可读/语义结构化）</td>
-            <td><code>/robots-txt-audit</code> <code>/sitemap-audit</code> <code>/llms-txt-generate</code> <code>/page-affinity-probe</code> <code>/md-discoverability</code> <code>/html-to-md</code></td>
             <td><span class="badge badge-green">工具已扎实</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-high" style="width: 88%;"></div></div>
+                <span>~88%</span>
+              </div>
+            </td>
+            <td><strong>研究：</strong><code>ascend_geo_checklist</code><br><strong>工具：</strong><code>/robots-txt-audit</code> <code>/sitemap-audit</code> <code>/llms-txt-generate</code> <code>/page-affinity-probe</code> <code>/md-discoverability</code> <code>/html-to-md</code></td>
             <td>基本完备；可将亲和走查嵌入文档/前端上线前自检流程</td>
           </tr>
           <tr data-status="todo">
             <td><strong>② 改</strong></td>
             <td><strong>版本清晰度与错误码结构化</strong></td>
-            <td><code>19</code> 已精准定位为第一全局短板与“抓得到≠够用”痛点</td>
-            <td><span style="color: var(--ink-muted);">暂无专项 Skill</span></td>
             <td><span class="badge badge-red">缺专项工具</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-low" style="width: 25%;"></div></div>
+                <span>~25%</span>
+              </div>
+            </td>
+            <td><strong>研究：</strong><code>19</code> 已定位为第一全局短板与“抓得到≠够用”痛点</td>
             <td>缺自动扫描“多版本混淆/缺 canonical”及“错误码一码一页”的专项走查 Skill</td>
           </tr>
           <tr data-status="todo">
             <td><strong>② 改</strong></td>
             <td><strong>GitCode 开源仓与生态触点亲和</strong></td>
-            <td><code>19</code> 已指出二手生态少而同质、各平台抓取参差</td>
-            <td><code>/learn-cann</code> <code>/cann-learning-journey-gitcode</code>（导流向）</td>
             <td><span class="badge badge-amber">已触达 · 待深化</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-mid" style="width: 35%;"></div></div>
+                <span>~35%</span>
+              </div>
+            </td>
+            <td><strong>研究：</strong><code>19</code> 二手生态与抓取差异<br><strong>工具：</strong><code>/learn-cann</code> <code>/cann-learning-journey-gitcode</code></td>
             <td>缺面向 GitCode 仓库本身的 README、版本声明、目录索引与 Sample 亲和体检 Skill</td>
           </tr>
           <tr data-status="todo">
             <td><strong>③ 验</strong></td>
             <td><strong>Before / After 复测闭环案例</strong></td>
-            <td>已有 Before 基线（<code>17/18</code>）</td>
-            <td><span style="color: var(--ink-muted);">暂无前后对比工具</span></td>
             <td><span class="badge badge-red">待跑通验证</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-track"><div class="progress-fill fill-low" style="width: 20%;"></div></div>
+                <span>~20%</span>
+              </div>
+            </td>
+            <td><strong>研究：</strong>已有 Before 基线（<code>17/18</code>）</td>
             <td>需选 1–2 个高痛点页面做改造并复测，拿出引用率与评分提升的实证数据</td>
           </tr>
         </tbody>
