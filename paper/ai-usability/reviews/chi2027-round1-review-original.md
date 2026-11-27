@@ -1,12 +1,14 @@
 # CHI 2027 投稿 #7561：第一轮审稿意见原文
 
-> PCS 评审入口：[Precision Conference Solutions – Reviews](https://new.precisionconference.com/reviews)（登录后查看投稿 #7561 的评审；这是评审列表入口，并非投稿详情的专属直链）。本文件内容整理自本地审稿页面 `chi2027-round1-review-analysis.html` 的 **English Original** Tab，保留该页面展示的英文评审文本与评分；未找到单独的 PCS 原始导出文件，因此不将本文件表述为 PCS 导出件的逐字转录。
+> PCS 原始评审页：[投稿 #7561 的全部评审](https://new.precisionconference.com/chi27a/author/subs/7561/revs/all)（需登录）。本文按 PCS 原页面核对，并参考本地审稿页面 `chi2027-round1-review-analysis.html` 的 **English Original** Tab 整理。
 
 论文标题：*Can AI Find What Developers Need? Defining and Measuring Knowledge Availability for AI in Developer Ecosystems*
 
 评审顺序：AC Meta-review、Reviewer 1、Reviewer 2、Reviewer 3。审稿人编号沿用 PCS 页面标签。
 
 ## Reviewer 4 (AC) · The Meta-Review
+
+**Expertise:** Knowledgeable
 
 The paper addresses a relevant problem in human–AI interaction by proposing a framework and measurement protocol for assessing knowledge availability for AI agents in developer ecosystems. Its eleven indicators and worked examples offer a promising exploratory diagnostic approach.
 
@@ -36,7 +38,18 @@ Therefore, I recommend MAJOR REVISIONS REQUIRED, with details on the requirement
 
 **4. Clarify the conceptual and HCI contribution.** Position knowledge availability more precisely relative to existing concepts in information retrieval, documentation usability, and agent evaluation. Explain which diagnostic distinctions the proposed framework enables. Present the protocol as an exploratory diagnostic method rather than a fully validated measurement instrument, and describe practitioner benefits and the design illustrations as potential applications rather than demonstrated outcomes. Discuss how future developer or documentation-team evaluations could assess the framework's usefulness.
 
+### Ratings and AC Recommendation
+
+- Originality: neither agree nor disagree
+- Correctness: somewhat disagree
+- Novelty: neither agree nor disagree
+- Importance: somewhat agree
+- Clarity of Exposition: neither agree nor disagree
+- **AC Recommendation:** **MAJOR REVISIONS:** The paper has a promising contribution, but the required changes are more substantial and need further review.
+
 ## Reviewer 1 · Review (Round 1)
+
+**Expertise:** Knowledgeable
 
 ### Originality
 
@@ -65,6 +78,8 @@ The figure descriptions are adequate and follow the accessibility guidelines.
 **Ratings:** Originality—somewhat agree; Correctness—somewhat agree; Novelty—somewhat agree; Importance—somewhat agree; Clarity of Exposition—somewhat agree. **Recommendation:** I recommend Revise and Resubmit.
 
 ## Reviewer 2 · Review (Round 1)
+
+**Expertise:** Expert
 
 ### Summary
 
@@ -126,6 +141,8 @@ Zheng, L., et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
 **Ratings:** Originality—neither agree nor disagree; Correctness—somewhat disagree; Novelty—neither agree nor disagree; Importance—somewhat agree; Clarity of Exposition—neither agree nor disagree. **Recommendation:** I recommend Revise and Resubmit.
 
 ## Reviewer 3 · Review (Round 1)
+
+**Expertise:** Passing Knowledge
 
 This paper introduces the concept of knowledge availability for AI as the extent to which technical knowledge can be discovered, obtained, and assessed for applicability under agentic conditions. The authors operationalize this construct through 11 indicators and apply the resulting protocol to a comparative case study of CANN and CUDA development ecosystems. In development tasks, the paper examines differences in source discoverability, content accessibility, documentation detail, version clarity, acquisition effort, and the actionability of agent responses. The authors use these findings to derive implications for technical documentation and AI-agent interaction design.
 
