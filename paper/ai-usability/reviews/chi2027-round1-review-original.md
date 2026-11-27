@@ -140,6 +140,10 @@ Zheng, L., et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
 
 **Ratings:** Originality—neither agree nor disagree; Correctness—somewhat disagree; Novelty—neither agree nor disagree; Importance—somewhat agree; Clarity of Exposition—neither agree nor disagree. **Recommendation:** I recommend Revise and Resubmit.
 
+### Figure Descriptions
+
+The figure descriptions are adequate and follow the accessibility guidelines.
+
 ## Reviewer 3 · Review (Round 1)
 
 **Expertise:** Passing Knowledge
@@ -177,3 +181,7 @@ Consider clarify which indicators were scored directly from logged events and wh
 4. Section 6: It would be good to report task-level variability alongside the workflow means and clarify the extent to which the composite differences are driven by particular indicators or tasks.
 
 **Ratings:** Originality—somewhat agree; Correctness—somewhat agree; Novelty—neither agree nor disagree; Importance—somewhat disagree; Clarity of Exposition—somewhat agree. **Recommendation:** I can go with either Reject or Revise and Resubmit.
+
+### Figure Descriptions
+
+The figure descriptions are adequate and follow the accessibility guidelines.
