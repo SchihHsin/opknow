@@ -1,6 +1,6 @@
 # CHI 2027 投稿 #7561：第一轮审稿意见原文
 
-> 来源：本地审稿页面 `chi2027-round1-review-analysis.html` 的 **English Original** Tab。以下保留该页面展示的英文评审文本与评分；未找到单独的 PCS 原始导出文件，因此不将本文件表述为 PCS 导出件的逐字转录。
+> PCS 评审入口：[Precision Conference Solutions – Reviews](https://new.precisionconference.com/reviews)（登录后查看投稿 #7561 的评审；这是评审列表入口，并非投稿详情的专属直链）。本文件内容整理自本地审稿页面 `chi2027-round1-review-analysis.html` 的 **English Original** Tab，保留该页面展示的英文评审文本与评分；未找到单独的 PCS 原始导出文件，因此不将本文件表述为 PCS 导出件的逐字转录。
 
 论文标题：*Can AI Find What Developers Need? Defining and Measuring Knowledge Availability for AI in Developer Ecosystems*
 
