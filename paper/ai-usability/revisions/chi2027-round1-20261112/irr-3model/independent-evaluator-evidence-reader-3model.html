@@ -18661,7 +18661,7 @@ function highlightEvidenceCode(code){
   code.innerHTML=html+escapeHtml(source.slice(last));
 }
 function renderMaterialMarkdown(pane){
-  pane.querySelectorAll('.source-info small').forEach(meta=>{if(/^https?:\/\//i.test(meta.textContent.trim()))meta.remove();});
+  
   pane.querySelectorAll('.source-body > pre, .answer > pre').forEach(pre=>{
     const source=(pre.textContent||'').replace(/^\s*<answer>\s*/i,'').replace(/\s*<\/answer>\s*$/i,'').replace(/(^|\n)\s*(?:\*\*URL:\*\*|URL:)\s*https?:\/\/[^\n]*/gi,'$1');
     const rendered=document.createElement('div');rendered.className='source-markdown';rendered.innerHTML=renderEvidenceMarkdown(source);
