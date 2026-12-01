@@ -20043,6 +20043,7 @@ function inferEvidenceCodeLanguage(source){
   const text=(source||'').trim();
   if(!text)return '';
   if(/(?:^|\n)\s*(?:from\s+[\w.]+\s+import\s+|import\s+[\w.]+|(?:async\s+)?def\s+\w+\s*\(|class\s+\w+[^\n]*:|if\s+__name__\s*==)/m.test(text))return 'python';
+  if(/\b(?:torch|torch_npu|torchvision|numpy|np|os|dist)\s*\./.test(text)||/\bf["']/.test(text)||/\b(?:True|False|None)\b/.test(text)||/^\s*\w+\s*=\s*(?:int|str|float|bool|dict|list|set|tuple)\s*\(/m.test(text))return 'python';
   if(/^(?:\{|\[)/.test(text)){try{JSON.parse(text);return 'json'}catch{}}
   if(/(?:^|\n)\s*#\s*include\b|\bstd::|\bint\s+main\s*\(|\btemplate\s*</m.test(text))return 'cpp';
   if(/\b__(?:global|device|host|shared)__\b/.test(text))return 'cuda';
