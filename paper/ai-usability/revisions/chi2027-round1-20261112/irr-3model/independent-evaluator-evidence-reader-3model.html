@@ -20048,7 +20048,7 @@ function inferEvidenceCodeLanguage(source){
   if(/(?:^|\n)\s*#\s*include\b|\bstd::|\bint\s+main\s*\(|\btemplate\s*</m.test(text))return 'cpp';
   if(/\b__(?:global|device|host|shared)__\b/.test(text))return 'cuda';
   if(/(?:^|\n)\s*(?:(?:auto|bool|char|double|float|int|long|short|void|const|static|class|struct)\s+\w+[^\n]*[;{]|\w+\s*\([^;\n]*\)\s*;)/m.test(text))return 'cpp';
-  if(/(?:^|\n)\s*(?:#!.*\b(?:ba)?sh\b|export\s+[A-Za-z_]\w*=|(?:source|\.)\s+[^\s]+|(?:pip|python(?:\d+(?:\.\d+)?)?|torchrun|nvcc|cmake|make|git|cd|sysctl|vim|mssanitizer|conda|apt-get)\b)/m.test(text))return 'bash';
+  if(/(?:^|\n)\s*(?:#!.*\b(?:ba)?sh\b|export\s+[A-Za-z_]\w*=|(?:source|\.)\s+[^\s]+|(?:pip|python(?:\d+(?:\.\d+)?)?|torchrun|nvcc|cmake|make|git|cd|sysctl|vim|mssanitizer|hccn_tool|conda|apt-get)\b)/m.test(text))return 'bash';
   if(/(?:^|\n)\s*[A-Za-z_][\w-]*:\s*(?:[^\s#].*)?$/m.test(text)&&!/[{};]/.test(text))return 'yaml';
   return '';
 }
@@ -20070,11 +20070,17 @@ function highlightEvidenceCode(code){
   const keywords=new Set((keywordSets[language]||'').split(/\s+/).filter(Boolean));
   const types=new Set((typeSets[language]||'').split(/\s+/).filter(Boolean));
   if(!language||(!keywords.size&&!types.size))return;
-  const token=/#[^\n]*|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?(?:[uUlLfF]*)\b/g;
+  const labels={cpp:'C++',c:'C',cuda:'CUDA C++',python:'Python',bash:'Shell',json:'JSON',yaml:'YAML'};
+  const header=code.closest('.code-block')?.querySelector('.code-block-header');
+  if(header&&header.textContent==='代码片段')header.textContent=labels[language]||'代码片段';
+  const token=/#[^\n]*|\/\*[\s\S]*?\*\/|\/\/[^\n]*|--?[A-Za-z][A-Za-z0-9_-]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?(?:[uUlLfF]*)\b/g;
   let html='',last=0,match;
   while((match=token.exec(source))){
     const value=match[0];let kind='';
+    const linePrefix=source.slice(source.lastIndexOf('\n',match.index-1)+1,match.index);
     if(value.startsWith('//')||value.startsWith('/*')||(value.startsWith('#')&&!/^#\s*(?:include|define|if|ifdef|ifndef|else|elif|endif|pragma)\b/.test(value)))kind='comment';
+    else if(language==='bash'&&value.startsWith('-'))kind='keyword';
+    else if(language==='bash'&&/^[A-Za-z_][\w-]*$/.test(value)&&/^\s*(?:\$\s*)?$/.test(linePrefix))kind='function';
     else if(value.startsWith('#'))kind='preprocessor';
     else if(value.startsWith('"')||value.startsWith("'"))kind='string';
     else if(/^\d/.test(value))kind='number';
