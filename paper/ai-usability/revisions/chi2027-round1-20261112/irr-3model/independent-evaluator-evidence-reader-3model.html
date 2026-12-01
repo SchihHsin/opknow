@@ -208,6 +208,22 @@ h1{font-size:18px;line-height:1.4}
 .quick-rubric .rubric-score{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--rubric-accent);color:#fff;font-size:12px;font-weight:700;box-shadow:0 0 0 4px var(--rubric-bg)}
 .quick-rubric .rubric-item>span{display:block}
 @media(max-width:900px){.quick-rubric .rubric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quick-rubric .rubric-grid::before{display:none}.quick-rubric .rubric-item{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:7px}.quick-rubric .rubric-score{align-self:start;width:24px;height:24px}}
+
+/* Readable code excerpts with lightweight, offline syntax highlighting. */
+.source-markdown{max-width:100%;color:#303640}
+.source-markdown>p{margin:10px 0 14px}
+.code-block{margin:14px 0 18px;border:1px solid #dfe3e9;border-radius:10px;overflow:hidden;background:#f7f8fa}
+.code-block-header{display:flex;align-items:center;min-height:34px;padding:0 13px;background:#eef0f4;border-bottom:1px solid #dfe3e9;color:#5f6876;font-size:11px;font-weight:700;letter-spacing:.02em}
+.code-block pre{margin:0;max-width:100%;overflow-x:auto;padding:15px 17px;background:#f7f8fa;color:#252b35;white-space:pre;overflow-wrap:normal;word-break:normal;font:13px/1.72 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;tab-size:2}
+.code-block code{font:inherit}
+.code-token-comment{color:#78818d;font-style:italic}
+.code-token-string{color:#a13c56}
+.code-token-keyword{color:#7046a3;font-weight:650}
+.code-token-type{color:#176c78}
+.code-token-number{color:#a05a12}
+.code-token-function{color:#245cb5}
+.code-token-preprocessor{color:#8b5a13}
+@media(max-width:760px){.code-block pre{font-size:12px;padding:13px 14px}}
 </style></head><body><header><div class="header-inner"><div class="brand-title"><img class="brand-logo" src="./cann-logo-pc.png" alt="CANN"><h1>评估材料</h1></div><nav class="header-stepper" aria-label="评估步骤"><div class="header-step"><span class="step-circle">1</span><span class="step-copy"><strong>选评价项</strong><small>查看对应的归档材料</small></span></div><span class="step-connector" aria-hidden="true"></span><div class="header-step"><span class="step-circle">2</span><span class="step-copy"><strong>回到问卷</strong><small>填写标注的题号</small></span></div><span class="step-connector" aria-hidden="true"></span><div class="header-step"><span class="step-circle">3</span><span class="step-copy"><strong>写判断依据</strong><small id="header-reason">问卷第 5 题简述理由</small></span></div></nav></div></header><div class="layout"><aside class="sidebar"><p class="sidebar-title">选择样本</p><nav class="sample-nav" aria-label="选择样本"><a href="#E01-M3" data-id="E01">E01</a><a href="#E02-M3" data-id="E02">E02</a><a href="#E03-M3" data-id="E03">E03</a><a href="#E04-M3" data-id="E04">E04</a><a href="#E05-M3" data-id="E05">E05</a><a href="#E06-M3" data-id="E06">E06</a><a href="#E07-M3" data-id="E07">E07</a><a href="#E08-M3" data-id="E08">E08</a><a href="#E09-M3" data-id="E09">E09</a><a href="#E10-M3" data-id="E10">E10</a><a href="#E11-M3" data-id="E11">E11</a><a href="#E12-M3" data-id="E12">E12</a><a href="#E13-M3" data-id="E13">E13</a><a href="#E14-M3" data-id="E14">E14</a><a href="#E15-M3" data-id="E15">E15</a></nav><section class="material-index" id="material-index" aria-live="polite" hidden></section><div class="side-card"><b>关于证据</b>材料默认展开，可按需收起。链接地址仅作来源标识，请不要用实时网页替代归档证据。</div></aside><main><article class="sample" id="E01" hidden><div class="sample-top"><div class="sample-kicker"><span>样本 01 / 15</span><span>算子开发 (Operator Development)</span></div><div class="sample-intro"><div><h2>E01</h2><p class="sample-sub">请在问卷中找到同一编号</p></div><div class="question-range"><span>问卷对应题目</span><strong>第 1–5 题</strong></div></div><div class="task-label">原始任务问题</div><p class="task">昇腾 GE 图编译里算子融合规则怎么看、怎么自定义融合 pass（UB 融合/图融合）？</p></div>
     
     <div class="metrics-head"><div><p class="eyebrow">阅读与评分对照</p><h3>选择要评的指标</h3></div><span>四个指标 · 每项只选一个档位</span></div><nav class="metrics" aria-label="选择评价指标"><a href="#E01-M3" class="metric-tab" data-metric="M3"><span>M3</span><strong>官方正文</strong><small>问卷第 1 题</small></a><a href="#E01-M6" class="metric-tab" data-metric="M6"><span>M6</span><strong>第三方一致性</strong><small>问卷第 2 题</small></a><a href="#E01-M9" class="metric-tab" data-metric="M9"><span>M9</span><strong>版本可锁定性</strong><small>问卷第 3 题</small></a><a href="#E01-M10" class="metric-tab" data-metric="M10"><span>M10</span><strong>操作可执行性</strong><small>问卷第 4 题</small></a></nav>
@@ -20004,7 +20020,7 @@ function renderEvidenceMarkdown(source){
   while(i<lines.length){
     const line=lines[i];if(!line.trim()){i++;continue;}
     const fence=line.match(/^\s*```\s*([\w+-]*)\s*$/);
-    if(fence){i++;const code=[];while(i<lines.length&&!/^\s*```\s*$/.test(lines[i]))code.push(lines[i++]);if(i<lines.length)i++;html+=`<pre><code${fence[1]?` class="language-${escapeHtml(fence[1])}"`:''}>${escapeHtml(code.join('\n'))}</code></pre>`;continue;}
+    if(fence){i++;const code=[];while(i<lines.length&&!/^\s*```\s*$/.test(lines[i]))code.push(lines[i++]);if(i<lines.length)i++;const language=(fence[1]||'').toLowerCase();const languageNames={cpp:'C++',c:'C',cuda:'CUDA C++',python:'Python',py:'Python',bash:'Shell',sh:'Shell',shell:'Shell',json:'JSON',yaml:'YAML',yml:'YAML',cmake:'CMake',text:'文本',txt:'文本'};const label=languageNames[language]||'代码片段';html+=`<div class="code-block"><div class="code-block-header">${label}</div><pre><code${language?` class="language-${escapeHtml(language)}"`:''}>${escapeHtml(code.join('\n'))}</code></pre></div>`;continue;}
     const heading=line.match(/^\s*(#{1,6})\s+(.+?)\s*#*\s*$/);if(heading){const n=heading[1].length;html+=`<h${n}>${renderInlineMarkdown(heading[2])}</h${n}>`;i++;continue;}
     if(/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)){html+='<hr>';i++;continue;}
     if(i+1<lines.length&&line.includes('|')&&/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])){
@@ -20021,10 +20037,43 @@ function renderEvidenceMarkdown(source){
   }
   return html;
 }
+function highlightEvidenceCode(code){
+  const language=(code.className.match(/language-([\w+-]+)/)||[])[1]?.toLowerCase()||'';
+  const source=code.textContent||'';
+  const keywordSets={
+    cpp:'alignas auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend if inline int long namespace new nullptr operator private protected public register return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile wchar_t while override',
+    c:'auto bool break case char const continue default do double else enum extern false float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while',
+    cuda:'__device__ __global__ __host__ __shared__ __syncthreads__ alignas auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend if inline int long namespace new nullptr operator private protected public return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile while override',
+    python:'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield',
+    bash:'case do done elif else esac fi for function if in select then time until while'
+  };
+  const typeSets={cpp:'size_t string vector unique_ptr shared_ptr GraphUniqPtr PatternFusionPass PatternUniqPtr',c:'size_t',cuda:'size_t dim3',python:'bool dict float int list set str tuple',bash:''};
+  const keywords=new Set((keywordSets[language]||'').split(/\s+/).filter(Boolean));
+  const types=new Set((typeSets[language]||'').split(/\s+/).filter(Boolean));
+  if(!keywords.size&&!types.size)return;
+  const token=/#[^\n]*|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?(?:[uUlLfF]*)\b/g;
+  let html='',last=0,match;
+  while((match=token.exec(source))){
+    const value=match[0];let kind='';
+    if(value.startsWith('//')||value.startsWith('/*')||(value.startsWith('#')&&!/^#\s*(?:include|define|if|ifdef|ifndef|else|elif|endif|pragma)\b/.test(value)))kind='comment';
+    else if(value.startsWith('#'))kind='preprocessor';
+    else if(value.startsWith('"')||value.startsWith("'"))kind='string';
+    else if(/^\d/.test(value))kind='number';
+    else if(keywords.has(value))kind='keyword';
+    else if(types.has(value))kind='type';
+    else if(/^[A-Za-z_]\w*$/.test(value)&&/^\s*\(/.test(source.slice(token.lastIndex)))kind='function';
+    html+=escapeHtml(source.slice(last,match.index));
+    html+=kind?`<span class="code-token-${kind}">${escapeHtml(value)}</span>`:escapeHtml(value);
+    last=token.lastIndex;
+  }
+  code.innerHTML=html+escapeHtml(source.slice(last));
+}
 function renderMaterialMarkdown(pane){
   pane.querySelectorAll('.source-body pre, .answer pre').forEach(pre=>{
     const source=(pre.textContent||'').replace(/^\s*<answer>\s*/i,'').replace(/\s*<\/answer>\s*$/i,'');
-    const rendered=document.createElement('div');rendered.className='source-markdown';rendered.innerHTML=renderEvidenceMarkdown(source);pre.replaceWith(rendered);
+    const rendered=document.createElement('div');rendered.className='source-markdown';rendered.innerHTML=renderEvidenceMarkdown(source);
+    rendered.querySelectorAll('.code-block code').forEach(highlightEvidenceCode);
+    pre.replaceWith(rendered);
   });
 }
 function setMaterialActive(index){
