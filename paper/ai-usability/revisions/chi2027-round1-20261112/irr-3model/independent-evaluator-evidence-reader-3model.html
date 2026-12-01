@@ -20094,7 +20094,7 @@ function highlightEvidenceCode(code){
   code.innerHTML=html+escapeHtml(source.slice(last));
 }
 function renderMaterialMarkdown(pane){
-  pane.querySelectorAll('.source-body pre, .answer pre').forEach(pre=>{
+  pane.querySelectorAll('.source-body > pre, .answer > pre').forEach(pre=>{
     const source=(pre.textContent||'').replace(/^\s*<answer>\s*/i,'').replace(/\s*<\/answer>\s*$/i,'');
     const rendered=document.createElement('div');rendered.className='source-markdown';rendered.innerHTML=renderEvidenceMarkdown(source);
     rendered.querySelectorAll('.code-block code').forEach(highlightEvidenceCode);
