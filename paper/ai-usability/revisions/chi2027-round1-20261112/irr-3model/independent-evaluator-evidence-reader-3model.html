@@ -20039,20 +20039,36 @@ function renderEvidenceMarkdown(source){
   }
   return html;
 }
+function inferEvidenceCodeLanguage(source){
+  const text=(source||'').trim();
+  if(!text)return '';
+  if(/(?:^|\n)\s*(?:from\s+[\w.]+\s+import\s+|import\s+[\w.]+|(?:async\s+)?def\s+\w+\s*\(|class\s+\w+[^\n]*:|if\s+__name__\s*==)/m.test(text))return 'python';
+  if(/^(?:\{|\[)/.test(text)){try{JSON.parse(text);return 'json'}catch{}}
+  if(/(?:^|\n)\s*#\s*include\b|\bstd::|\bint\s+main\s*\(|\btemplate\s*</m.test(text))return 'cpp';
+  if(/\b__(?:global|device|host|shared)__\b/.test(text))return 'cuda';
+  if(/(?:^|\n)\s*(?:(?:auto|bool|char|double|float|int|long|short|void|const|static|class|struct)\s+\w+[^\n]*[;{]|\w+\s*\([^;\n]*\)\s*;)/m.test(text))return 'cpp';
+  if(/(?:^|\n)\s*(?:#!.*\b(?:ba)?sh\b|export\s+[A-Za-z_]\w*=|(?:source|\.)\s+[^\s]+|(?:pip|python(?:\d+(?:\.\d+)?)?|torchrun|nvcc|cmake|make|git|cd|sysctl|vim|mssanitizer|conda|apt-get)\b)/m.test(text))return 'bash';
+  if(/(?:^|\n)\s*[A-Za-z_][\w-]*:\s*(?:[^\s#].*)?$/m.test(text)&&!/[{};]/.test(text))return 'yaml';
+  return '';
+}
 function highlightEvidenceCode(code){
-  const language=(code.className.match(/language-([\w+-]+)/)||[])[1]?.toLowerCase()||'';
+  const declared=(code.className.match(/language-([\w+-]+)/)||[])[1]?.toLowerCase()||'';
+  const aliases={py:'python',sh:'bash',shell:'bash',shellscript:'bash',cxx:'cpp','c++':'cpp',cc:'cpp',cu:'cuda'};
+  const normalized=aliases[declared]||declared;
+  const supported=new Set(['cpp','c','cuda','python','bash','json','yaml']);
   const source=code.textContent||'';
+  const language=supported.has(normalized)?normalized:inferEvidenceCodeLanguage(source);
   const keywordSets={
     cpp:'alignas auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend if inline int long namespace new nullptr operator private protected public register return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile wchar_t while override',
     c:'auto bool break case char const continue default do double else enum extern false float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while',
     cuda:'__device__ __global__ __host__ __shared__ __syncthreads__ alignas auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend if inline int long namespace new nullptr operator private protected public return short signed sizeof static struct switch template this throw true try typedef typename union unsigned using virtual void volatile while override',
     python:'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield',
-    bash:'case do done elif else esac fi for function if in select then time until while'
+    bash:'case do done elif else esac fi for function if in select then time until while export source',json:'true false null',yaml:'true false null yes no on off'
   };
-  const typeSets={cpp:'size_t string vector unique_ptr shared_ptr GraphUniqPtr PatternFusionPass PatternUniqPtr',c:'size_t',cuda:'size_t dim3',python:'bool dict float int list set str tuple',bash:''};
+  const typeSets={cpp:'size_t string vector unique_ptr shared_ptr GraphUniqPtr PatternFusionPass PatternUniqPtr',c:'size_t',cuda:'size_t dim3',python:'bool dict float int list set str tuple',bash:'',json:'',yaml:''};
   const keywords=new Set((keywordSets[language]||'').split(/\s+/).filter(Boolean));
   const types=new Set((typeSets[language]||'').split(/\s+/).filter(Boolean));
-  if(!keywords.size&&!types.size)return;
+  if(!language||(!keywords.size&&!types.size))return;
   const token=/#[^\n]*|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?(?:[uUlLfF]*)\b/g;
   let html='',last=0,match;
   while((match=token.exec(source))){
