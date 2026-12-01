@@ -19986,14 +19986,14 @@ mssanitizer -t initcheck ./bin/test
 let materialSources=[];
 let materialScrollQueued=false;
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function safeEvidenceUrl(value){try{const url=new URL(value,location.href);return ['http:','https:'].includes(url.protocol)?url.href:null;}catch{return null;}}
 function renderInlineMarkdown(value){
   value=String(value).replace(/\\_/g,'_');
-  const token=/!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]*)\]\(([^)]+)\)|`([^`]+)`|(?<![\w.])(?=[A-Za-z0-9_.():<>]*[_\.])[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\n]*\))?(?::<[^>\n]+>)?(?![\w.])|\*\*(.+?)\*\*|(?<!\w)__(.+?)__(?!\w)|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])|(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])/g;
+  const token=/!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]*)\]\(([^)]+)\)|https?:\/\/[^\s<>"'()）。，、；：!?]+|`([^`]+)`|(?<![\w.])(?=[A-Za-z0-9_.():<>]*[_\.])[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\n]*\))?(?::<[^>\n]+>)?(?![\w.])|\*\*(.+?)\*\*|(?<!\w)__(.+?)__(?!\w)|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])|(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])/g;
   let html='',last=0,match;
   while((match=token.exec(value))){html+=escapeHtml(value.slice(last,match.index));
-    if(match[1]!==undefined){const url=safeEvidenceUrl(match[2].trim());if(url)html+=`<img loading="lazy" src="${escapeHtml(url)}" alt="${escapeHtml(match[1])}">`;}
-    else if(match[3]!==undefined){const url=safeEvidenceUrl(match[4].trim());if(url&&match[3].trim())html+=`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${renderInlineMarkdown(match[3])}</a>`;}
+    if(match[1]!==undefined){if(match[1].trim())html+=renderInlineMarkdown(match[1]);}
+    else if(match[3]!==undefined){if(match[3].trim())html+=renderInlineMarkdown(match[3]);}
+    else if(/^https?:\/\//i.test(match[0])){}
     else if(match[5]!==undefined)html+=`<code class="tech-inline-code">${escapeHtml(match[5])}</code>`;
     else if(/[_.]/.test(match[0])&&/^[A-Za-z_][A-Za-z0-9_.]*(?:\([^()\n]*\))?(?::<[^>\n]+>)?$/.test(match[0]))html+=`<code class="tech-inline-code">${escapeHtml(match[0])}</code>`;
     else if(match[6]!==undefined||match[7]!==undefined)html+=`<strong>${renderInlineMarkdown(match[6]??match[7])}</strong>`;
@@ -20096,8 +20096,9 @@ function highlightEvidenceCode(code){
   code.innerHTML=html+escapeHtml(source.slice(last));
 }
 function renderMaterialMarkdown(pane){
+  pane.querySelectorAll('.source-info small').forEach(meta=>{if(/^https?:\/\//i.test(meta.textContent.trim()))meta.remove();});
   pane.querySelectorAll('.source-body > pre, .answer > pre').forEach(pre=>{
-    const source=(pre.textContent||'').replace(/^\s*<answer>\s*/i,'').replace(/\s*<\/answer>\s*$/i,'');
+    const source=(pre.textContent||'').replace(/^\s*<answer>\s*/i,'').replace(/\s*<\/answer>\s*$/i,'').replace(/(^|\n)\s*(?:\*\*URL:\*\*|URL:)\s*https?:\/\/[^\n]*/gi,'$1');
     const rendered=document.createElement('div');rendered.className='source-markdown';rendered.innerHTML=renderEvidenceMarkdown(source);
     rendered.querySelectorAll('.code-block code').forEach(highlightEvidenceCode);
     pre.replaceWith(rendered);
