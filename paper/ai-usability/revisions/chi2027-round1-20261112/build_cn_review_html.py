@@ -9,11 +9,15 @@ embedded as base64 PNGs.
 from __future__ import annotations
 
 import base64
+import html as html_lib
 from pathlib import Path
+
+from build_response_letter_html import md_to_html
 
 REV = Path(__file__).resolve().parent
 FIG_DIR = REV / "figures-3model"
 OUT_HTML = REV / "manuscript-cn-r1-review.html"
+RESP_MD = REV / "response-letter-r1.md"
 
 
 def img_data(name: str) -> str:
@@ -30,6 +34,11 @@ def main():
     f_spa = img_data("fig6_spa_parity_design.png")
     f_recipe = img_data("fig7_workflow_recipe_design.png")
     f_compat = img_data("fig8_version_compat_design.png")
+    resp_body, resp_toc = md_to_html(RESP_MD.read_text(encoding="utf-8"))
+    resp_toc_items = "\n".join(
+        f'      <li class="toc-{lvl}"><a href="#{hid}">{html_lib.escape(lbl)}</a></li>'
+        for lvl, hid, lbl in resp_toc
+    )
 
     html = f"""<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
@@ -88,11 +97,30 @@ body.review-toc-collapsed #review-toc{{width:auto;bottom:auto}}
 body.review-toc-collapsed #review-toc nav,body.review-toc-collapsed .review-toc-title-text{{display:none}}
 body.review-toc-collapsed #review-toc .review-toc-title{{padding:8px;border:0}}
 body.review-toc-collapsed{{padding-top:72px}}
+.tab-bar{{display:flex;gap:10px;align-items:center;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}}
+.tab-btn{{font:600 14px/1.4 system-ui,sans-serif;padding:8px 18px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;cursor:pointer;transition:all .15s}}
+.tab-btn:hover{{border-color:var(--accent);color:var(--accent)}}
+.tab-btn.active{{background:var(--accent);border-color:var(--accent);color:#fff}}
+.tab-pane{{display:none}}
+.tab-pane.active{{display:block}}
+blockquote{{margin:20px 0 14px;padding:12px 18px;background:#f7f9fb;border-left:4px solid #344a87;border-radius:0 8px 8px 0;color:#2c3a4f;font-size:15.5px}}
+blockquote p:last-child{{margin-bottom:0}}
+hr{{border:0;border-top:1px solid var(--line);margin:28px 0}}
+.math{{font-style:italic;font-family:Georgia,serif}}
 </style>
 </head>
 <body>
 <div class="edition">
-  <span>中文全文审阅稿 · CHI 2027 Round-1 Major Revision 定稿版</span>
+  <span>CHI 2027 Round-1 Major Revision 定稿审阅台（论文中文全文 + Response Letter 合一版）</span>
+  <span>Submission #7561 · 实时同步 <code>response-letter-r1.md</code></span>
+</div>
+
+<div class="tab-bar" role="tablist" aria-label="审阅文档切换">
+  <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="paper">📄 论文中文全文</button>
+  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="response">✉️ Response Letter</button>
+</div>
+
+<div id="pane-paper" class="tab-pane active">
   <span>对应源码：<code>working-source/main.tex</code>（3 个不同系列可检索模型 156 条 · 双人独立盲评 IRR）</span>
 </div>
 
@@ -414,11 +442,20 @@ body.review-toc-collapsed{{padding-top:72px}}
     <tr><td>等宽 20 分段</td><td>[20, 40, 60, 80]</td><td>[0, 2, 31, 24, 0]（42.1%）</td><td>[0, 3, 18, 34, 4]（64.4%）</td></tr>
   </tbody>
 </table>
+</div>
+
+<div id="pane-response" class="tab-pane">
+  <div class="r1-banner">
+    <strong>Response Letter 说明：</strong> 本页内容由 <code>response-letter-r1.md</code> 自动同步生成，与提交给 CHI 2027 审稿人的逐条回复信完全一致。
+  </div>
+  <h1>CHI 2027 Paper #7561 — Point-by-Point Response Letter (Round-1 Major Revision)</h1>
+  {resp_body}
+</div>
 
 <aside id="review-toc">
-  <div class="review-toc-title"><span class="review-toc-title-text">论文目录</span><button id="review-toc-toggle" type="button" aria-controls="review-toc-nav" aria-expanded="true">收起</button></div>
-  <nav id="review-toc-nav" aria-label="论文目录">
-    <ol>
+  <div class="review-toc-title"><span class="review-toc-title-text" id="review-toc-heading">论文目录</span><button id="review-toc-toggle" type="button" aria-controls="review-toc-nav" aria-expanded="true">收起</button></div>
+  <nav id="review-toc-nav" aria-label="审阅目录">
+    <ol id="toc-paper">
       <li class="toc-main"><a href="#摘要">摘要</a></li>
       <li class="toc-main"><a href="#关键词">关键词</a></li>
       <li class="toc-main"><a href="#引言">1. 引言</a></li>
@@ -445,14 +482,26 @@ body.review-toc-collapsed{{padding-top:72px}}
       <li class="toc-main"><a href="#附录A">附录 A：量规规则摘要</a></li>
       <li class="toc-main"><a href="#附录B">附录 B：分档阈值敏感性</a></li>
     </ol>
+    <ol id="toc-response" style="display:none">
+{resp_toc_items}
+    </ol>
   </nav>
 </aside>
 
 <script>
 (()=>{{
 const tocNav=document.querySelector('#review-toc nav');
-const tocLinks=[...tocNav.querySelectorAll('a')];
-const sections=tocLinks.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))));
+const tocPaper=document.getElementById('toc-paper');
+const tocResp=document.getElementById('toc-response');
+const tocHeading=document.getElementById('review-toc-heading');
+const tabBtns=[...document.querySelectorAll('.tab-btn')];
+const panePaper=document.getElementById('pane-paper');
+const paneResp=document.getElementById('pane-response');
+let activeTab='paper';
+
+function getActiveLinks(){{
+  return [...(activeTab==='paper'?tocPaper:tocResp).querySelectorAll('a')];
+}}
 let pending=false,tocScrollTimer;
 tocNav.addEventListener('scroll',()=>{{
  tocNav.classList.add('is-scrolling');
@@ -460,13 +509,37 @@ tocNav.addEventListener('scroll',()=>{{
  tocScrollTimer=setTimeout(()=>tocNav.classList.remove('is-scrolling'),700);
 }},{{passive:true}});
 function updateToc(){{
+ const links=getActiveLinks();
+ const sections=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))));
  let current=0;
  for(let i=0;i<sections.length;i++){{if(sections[i]&&sections[i].getBoundingClientRect().top<=110)current=i;else break;}}
- tocLinks.forEach((a,i)=>{{if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}});
+ links.forEach((a,i)=>{{if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}});
  pending=false;
 }}
 window.addEventListener('scroll',()=>{{if(!pending){{pending=true;requestAnimationFrame(updateToc);}}}},{{passive:true}});
-updateToc();
+
+function switchTab(tab, pushScroll){{
+  activeTab=(tab==='response')?'response':'paper';
+  panePaper.classList.toggle('active',activeTab==='paper');
+  paneResp.classList.toggle('active',activeTab==='response');
+  tocPaper.style.display=activeTab==='paper'?'':'none';
+  tocResp.style.display=activeTab==='response'?'':'none';
+  tocHeading.textContent=activeTab==='paper'?'论文目录':'回复信导航';
+  tabBtns.forEach(b=>{{
+    const on=b.dataset.tab===activeTab;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-selected',String(on));
+  }});
+  try{{localStorage.setItem('chi7561-review-tab',activeTab);}}catch(e){{}}
+  if(pushScroll)window.scrollTo({{top:0,behavior:'instant'}});
+  updateToc();
+}}
+tabBtns.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab,true)));
+
+const params=new URLSearchParams(window.location.search);
+const initTab=params.get('tab')||(function(){{try{{return localStorage.getItem('chi7561-review-tab');}}catch(e){{return null;}}}})()||'paper';
+switchTab(initTab,false);
+
 const btn=document.getElementById('review-toc-toggle');
 function setCollapsed(c){{
  document.body.classList.toggle('review-toc-collapsed',c);

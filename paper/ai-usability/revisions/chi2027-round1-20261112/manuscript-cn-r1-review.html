@@ -55,11 +55,30 @@ body.review-toc-collapsed #review-toc{width:auto;bottom:auto}
 body.review-toc-collapsed #review-toc nav,body.review-toc-collapsed .review-toc-title-text{display:none}
 body.review-toc-collapsed #review-toc .review-toc-title{padding:8px;border:0}
 body.review-toc-collapsed{padding-top:72px}
+.tab-bar{display:flex;gap:10px;align-items:center;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab-btn{font:600 14px/1.4 system-ui,sans-serif;padding:8px 18px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;cursor:pointer;transition:all .15s}
+.tab-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+blockquote{margin:20px 0 14px;padding:12px 18px;background:#f7f9fb;border-left:4px solid #344a87;border-radius:0 8px 8px 0;color:#2c3a4f;font-size:15.5px}
+blockquote p:last-child{margin-bottom:0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.math{font-style:italic;font-family:Georgia,serif}
 </style>
 </head>
 <body>
 <div class="edition">
-  <span>中文全文审阅稿 · CHI 2027 Round-1 Major Revision 定稿版</span>
+  <span>CHI 2027 Round-1 Major Revision 定稿审阅台（论文中文全文 + Response Letter 合一版）</span>
+  <span>Submission #7561 · 实时同步 <code>response-letter-r1.md</code></span>
+</div>
+
+<div class="tab-bar" role="tablist" aria-label="审阅文档切换">
+  <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="paper">📄 论文中文全文</button>
+  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="response">✉️ Response Letter</button>
+</div>
+
+<div id="pane-paper" class="tab-pane active">
   <span>对应源码：<code>working-source/main.tex</code>（3 个不同系列可检索模型 156 条 · 双人独立盲评 IRR）</span>
 </div>
 
@@ -381,11 +400,46 @@ body.review-toc-collapsed{padding-top:72px}
     <tr><td>等宽 20 分段</td><td>[20, 40, 60, 80]</td><td>[0, 2, 31, 24, 0]（42.1%）</td><td>[0, 3, 18, 34, 4]（64.4%）</td></tr>
   </tbody>
 </table>
+</div>
+
+<div id="pane-response" class="tab-pane">
+  <div class="r1-banner">
+    <strong>Response Letter 说明：</strong> 本页内容由 <code>response-letter-r1.md</code> 自动同步生成，与提交给 CHI 2027 审稿人的逐条回复信完全一致。
+  </div>
+  <h1>CHI 2027 Paper #7561 — Point-by-Point Response Letter (Round-1 Major Revision)</h1>
+  <p><strong>Title:</strong> <em>Can AI Find What Developers Need? Defining and Measuring Knowledge Availability for AI in Developer Ecosystems</em><br /><strong>Submission ID:</strong> #7561</p>
+<p>Dear Associate Chair and Reviewers,</p>
+<p>We sincerely thank the Associate Chair and all three reviewers (R1, R2, R3) for your exceptionally thoughtful, constructive, and rigorous feedback. Your critiques directly sharpened the paper's construct boundaries, mathematical formulation, empirical transparency, and HCI positioning.</p>
+<p>Below we first summarize how we addressed each of the <strong>four AC Required Changes</strong>, followed by point-by-point responses to the <strong>Associate Chair</strong>, <strong>R1</strong>, <strong>R2</strong>, and <strong>R3</strong>.</p>
+<hr />
+<h2 id="sec-1">Executive Summary of Revisions (AC Required Changes #1–#4)</h2>
+<table><thead><tr><th style="width:24%">AC Requirement</th><th style="width:58%">Summary of Revisions Implemented</th><th style="width:18%">Manuscript Location</th></tr></thead><tbody><tr><td><strong>AC #1: Reformulate M11, fix M1 normalization, run sensitivity analyses, and foreground M1–M10</strong></td><td>(1) Removed <code>M7</code> (model prior knowledge) from the primary composite (<code>M11_ext</code>) and reported <code>M7</code> separately as an internal-prior covariate. (2) Fixed <code>M1</code> normalization to <code>(M1 - 1)/4</code> so <code>M1 = 1</code> contributes <code>0</code> official support. (3) Separated Task G (ROCm/HIP migration, 6 episodes) and Task Z (conceptual reference task, 6 episodes) from the <strong>24 primary operational CANN–CUDA tasks (<code>N = 144</code> episodes)</strong>, matching our frozen evaluation rubric. (4) Foregrounded all 10 individual indicators (<code>M1–M10</code>) with means, SDs, <strong>medians</strong>, and both episode-level and <strong>task-clustered</strong> 95% bootstrap CIs (Table 5, Fig. 2). (5) Verified directional consistency across <strong>8 composite variants</strong> (all 8 positive: <code>+2.50</code> to <code>+6.53</code>; <strong>7/8 exclude 0 on both episode and task-clustered CIs</strong>, including <code>obs_sec0</code> <code>+4.96</code> and uniform <code>(s-1)/4</code> <code>+6.53</code>, with only <code>coeff_double</code> touching zero) and <strong>4 band-threshold schemes</strong> (Fig. 4B, Appendix B), plus archived the Round-1 baseline recomputation (<code>58.14</code> vs. <code>83.03</code>).</td><td>Section 3.3 (Eq. 1), Section 5.1 &amp; 5.3, Table 5, Figs. 2 &amp; 4, Appendix B</td></tr><tr><td><strong>AC #2: Bounded reliability, coder provenance, &amp; transparent adjudication</strong></td><td>(1) Mapped every indicator (<code>M1–M10</code>) to its analytic layer and coding provenance (<em>Log/Rule-Derived</em> vs. <em>Interpretive Judgment</em>, Table 2) and aligned Table 2 and Appendix A verbatim with our frozen single-point rubric rules (<code>M1</code> top-5 rounds, <code>M2=5</code> direct body without observed defect, <code>M4</code> direct-table vs. combined constraints, <code>M8</code> <code>C = S + F</code>). (2) Explicitly identified the two-layer primary coding workflow packaged as a reusable audit skill (archived with its deterministic scoring and validation scripts in the supplement): deterministic log scripts (<code>M1/M2/M5/M8</code>) + an external LLM-assisted rubric audit distinct from the three evaluated models requiring verbatim quote citations (<code>M3/M4/M6/M7/M9/M10</code>) + author consistency checks (Section 4.2). (3) Enforced strict non-imputation across all 1,560 cells (12 audited unresolved = 0.77%). (4) Conducted a blind independent human reliability study on <strong>15 stratified episodes (<code>E01–E15</code>)</strong> across <code>M3, M6, M9, M10</code> with <strong>two unaffiliated human evaluators</strong> (H1: industry AI engineer; H2: graduate operator-development researcher; Table 4): human–primary achieved <strong>94.8% within-1</strong> (interval <span class="math">&alpha; = 0.486 / 0.397</span>), matching human–human (<strong>93.3% within-1</strong>, <span class="math">&alpha; = 0.413</span>) with near-zero bias (<code>-0.12</code> to <code>+0.08</code>). We report interval Krippendorff's <span class="math">&alpha;</span> transparently (<code>0.437</code> overall, <code>0.638</code> on M3, acknowledging higher interpretive variance on M6/M9/M10), archive full technical adjudications for all <span class="math">&gt;1</span>-point discrepancies (<code>E04, E05, E06, E10</code>) while keeping the 156-episode corpus frozen, and explicitly state the corpus was not double-coded.</td><td>Section 3.2 (Table 2), Section 4.2 (Table 4), Appendix A, Section 7 (Limitation 2)</td></tr><tr><td><strong>AC #3: Limit empirical claims &amp; separate source vs. hosting-surface/model effects</strong></td><td>(1) Expanded the empirical study to <strong>three distinct, cost-effective retrieval-capable LLMs</strong> (<code>DeepSeek-V4.1-Flash</code>, <code>GLM-5.3</code>, <code>Kimi-K3.2</code>; chosen to balance multi-model coverage, retrieval capability, and cost efficiency across distinct model families; 156 frozen episodes) under strict conditional framing, explicitly acknowledging single-run-per-configuration (no within-config variance estimated). (2) Resolved all 778 scored official fetches in the 24-task corpus to their exact requested URLs (<code>0</code> unresolved) and separated <strong>hosting surfaces</strong>: CANN web portals (<code>84.5%</code> of CANN official fetches) exhibit <strong>34.8% score-2 title shells</strong> vs. <strong>2.1%</strong> on CUDA portals (<code>16.6×</code> higher; Fig. 3A), directly associated at the episode level with elevated M8 dispatch cost (<code>78.8%</code> vs. <code>47.4%</code> at <code>M8 = 1</code> when <span class="math">&ge; 1</span> title shell occurs). (3) Documented substantial <strong>cross-model variation</strong> on <code>M11_ext</code> (<code>+1.22</code> on DeepSeek, <code>+4.81</code> on GLM, <code>+10.36</code> on Kimi), verified on the exact same <strong>8-task common subset</strong> (<code>+1.92</code>, <code>+4.82</code>, <code>+15.16</code>), and used <strong>strict model-matched pairs</strong> for task-level diagnostics (Fig. 5).</td><td>Section 4.1, Section 5.2–5.4, Figs. 3–5, Section 7 (Limitation 1)</td></tr><tr><td><strong>AC #4: Clarify conceptual/HCI contribution, scope design illustrations, and tighten length</strong></td><td>(1) Upgraded Table 1 to contrast our construct against IR/RAG evaluation, human documentation usability, and coding-agent benchmarks. (2) Restored R2's praised conceptual phrasing (<em>"internal model knowledge cannot make an inaccessible external source accessible"</em> and <em>"availability profile with an evidence trail"</em>), added an anonymized 90-minute informal practitioner feedback summary in Section 6.1, and condensed the earlier design mockups from 6 figures to 3 empirically mapped, clearly scoped Before/After illustrations (Figs. 6–8). (3) Trimmed the Abstract to <strong>149 words</strong> (<span class="math">&le; 150</span>-word CHI limit), replaced the 3-page task matrix with Fig. 5 + four compact worked diagnostic cases (Tasks T, D, E, and J), and reduced overall length by &gt;20%.</td><td>Abstract, Section 1, Section 2 (Table 1), Section 5.4, Section 6 (Figs. 6–8)</td></tr></tbody></table>
+<hr />
+<h2 id="sec-2">Response to Associate Chair (Meta-Review)</h2>
+<blockquote><p><strong>AC Comment 1 (Composite M11 &amp; M7 / M1 normalization / sensitivity):</strong> Remove M7 from the primary composite, fix M1 normalization so M1 = 1 contributes 0, recalculate main results, run weighting and band-threshold sensitivity analyses, and foreground individual indicators.</p></blockquote>
+<p><strong>Response:</strong> Implemented in full:</p>
+<ol><li><strong>Structural reformulation (Section 3.3, Eq. 1):</strong> <code>M11_ext</code> excludes <code>M7</code> (reported separately in Table 5 and Fig. 2) and normalizes <code>M1</code> via <code>x1 = (M1 - 1) / 4</code> so an undiscoverable official source contributes <code>0</code>.</li><li><strong>Scope alignment &amp; recalculated results:</strong> Following our frozen single-point rubric, Task G (ROCm/HIP migration, 6 episodes) and Task Z (conceptual reference task, 6 episodes) are reported separately from the <strong>24 primary operational CANN–CUDA tasks (<code>N = 144</code> episodes)</strong>. Across the 47 matched primary pairs, <code>M11_ext</code> averages <code>57.44</code> (CANN) vs. <code>62.69</code> (CUDA), paired <code>Δ = +5.25</code> (episode 95% CI <code>[+0.92, +9.50]</code>; task-clustered 95% CI <code>[+0.57, +9.70]</code>; 30 vs. 17 wins). Removing <code>M7</code> increased contrast relative to the legacy M7-inclusive formula (<code>+2.50</code>), and we also archived the Round-1 baseline recomputation (<code>58.14</code> vs. <code>83.03</code>) in the supplement.</li><li><strong>Sensitivity suite (Fig. 4B &amp; Appendix B):</strong> All eight composite variants produce positive point estimates (<code>+2.50</code> to <code>+6.53</code>), including observed-support <code>M11_ext,obs</code> (<code>n=57</code> pairs, <code>+4.96</code>, episode CI <code>[+0.59, +9.30]</code>, clustered <code>[+0.17, +9.64]</code>), uniform <code>(s-1)/4</code> zero-anchoring (<code>+6.53</code>, episode CI <code>[+1.15, +11.78]</code>, clustered <code>[+0.74, +11.94]</code>), and the equal-weight additive average (<code>+4.49</code>, episode CI <code>[+1.56, +7.43]</code>, clustered <code>[+1.01, +7.91]</code>); <strong>7/8 exclude zero under both episode-level and task-clustered CIs</strong> (only <code>coeff_double</code> touches zero at <code>[-0.01, +7.90]</code> / <code>[-0.52, +8.18]</code>). All four band-threshold schemes consistently place more CUDA episodes in bands 4–5 (Table 6).</li><li><strong>Individual indicators foregrounded &amp; M4 rubric convergence (Section 5.1, Table 5, Fig. 2):</strong> All ten indicators are reported with means, SDs, medians, and both episode-level and task-clustered CIs. CUDA leads consistently on <code>M8</code> (<code>+0.57</code>), <code>M3</code> (<code>+0.51</code>), <code>M7</code> (<code>+0.25</code>), and <code>M10</code> (<code>+0.19</code>, borderline on clustered CI <code>[-0.01, +0.38]</code>), whereas <code>M4</code> (source version clarity) converges to near-parity (<code>3.11</code> CANN vs. <code>2.96</code> CUDA, <code>Δ = -0.15</code>, episode CI <code>[-0.32, +0.00]</code>, task-clustered CI <code>[-0.35, +0.01]</code>). Unlike the Round-1 draft (where M4 averaged <code>+1.42</code> because version-agnostic tasks defaulted to <code>5</code> and coexisting version trees were automatically penalized to <code>2</code>), our revised single-point M4 rubric anchors strictly on core required version/compatibility relations without penalizing version-tree count; under this rule, CANN URLs and headers routinely carry version tags (averaging <code>3.11</code>) while deeper tool pages still lack cross-component matrices, whereas CUDA's dedicated matrices are offset by guide pages hosted under unversioned <code>/latest/</code> paths and occasional in-page version conflicts (e.g., Task Q, averaging <code>2.96</code>), converging M4 to near-parity (the unrevised <code>workflow-v1</code> M4 check, <code>Δ = -0.18</code>, is archived in the supplement).</li></ol>
+<blockquote><p><strong>AC Comment 2 (Bounded reliability &amp; provenance):</strong> Clearly identify who scored each indicator, distinguish log-derived vs. interpretive metrics, conduct an independent blind check on ~10–15 records for M3, M6, M9, M10, and acknowledge limits.</p></blockquote>
+<p><strong>Response:</strong> Table 2 explicitly labels log/rule-derived vs. interpretive indicators and matches our frozen single-point rubric verbatim. Section 4.2 documents the two-layer primary coding workflow packaged as a reusable audit skill with its deterministic scoring and validation scripts in the supplement (deterministic log scripts for M1/M2/M5/M8 + an external LLM-assisted rubric audit distinct from the three evaluated models requiring verbatim quote citations for M3/M4/M6/M7/M9/M10 + author consistency checks), our strict non-imputation audit (<code>12/1,560 = 0.77%</code> audited unresolved), and our blind two-evaluator human reliability study (<code>E01–E15</code>, Table 4). Human–primary agreement (<code>94.8%</code> within-1; interval <span class="math">&alpha; = 0.486 / 0.397</span>) matched human–human agreement (<code>93.3%</code> within-1; <span class="math">&alpha; = 0.413</span>) with near-zero bias (<code>-0.12</code> to <code>+0.08</code>). We explicitly note higher interpretive variance on M6/M9/M10 than M3, archive full technical adjudications for all <span class="math">&gt;1</span>-point discrepancies (<code>E04, E05, E06, E10</code>) in <code>irr-final-report.md</code> (alongside the read-only blind evidence reader and rubric in the supplement) while keeping the 156-episode primary dataset frozen for corpus-wide uniformity, and clearly state in Section 7 that the full corpus was not double-coded.</p>
+<blockquote><p><strong>AC Comment 3 (Limit empirical claims &amp; separate source vs. tool/model effects):</strong> Avoid generalized CANN vs. CUDA rankings; separate source properties from tool/agent effects.</p></blockquote>
+<p><strong>Response:</strong> All claims are explicitly conditioned on three distinct, cost-effective retrieval-capable LLMs (selected to balance retrieval capability, cross-family diversity, and evaluation cost), September 21, 2026 toolchains, Chinese prompts, and single-run-per-configuration design (Sections 1, 4.1, 7). Resolving all 778 official fetches in the 24-task corpus to exact URLs (<code>0</code> unresolved) reveals CANN's <strong>34.8% vs. 2.1%</strong> (<code>16.6×</code>, spanning <code>107</code> vs. <code>6</code> unique URLs) web-portal title-shell cliff under our shared non-JS-rendering fetch harness (Section 5.2, Fig. 3A) and its direct episode-level association with M8 dispatch cost (<code>78.8%</code> vs. <code>47.4%</code> at <code>M8 = 1</code> when <span class="math">&ge; 1</span> title shell occurs). Cross-model variation (<code>+1.22</code> to <code>+10.36</code>, verified as <code>+1.92</code> to <code>+15.16</code> on the exact same 8-task common subset; Section 5.3, Fig. 4A) and strict model-matched task reversals (e.g., Task T <code>+22.2</code> vs. Task J <code>-20.6</code>; Section 5.4, Fig. 5) demonstrate that availability is relational rather than a static ecosystem hierarchy.</p>
+<blockquote><p><strong>AC Comment 4 (Conceptual/HCI contribution, practitioner claims, &amp; compression):</strong> Add comparison table vs. IR/RAG/doc usability/agent benchmarks, map M1–M10 to layers, keep design implications scoped, and reduce length.</p></blockquote>
+<p><strong>Response:</strong> Table 1 contrasts our construct against IR/RAG, human documentation usability, and coding-agent benchmarks; Table 2 maps <code>M1–M10</code> to analytic layers; Section 6 condenses the design illustrations to three empirically mapped, clearly scoped Before/After figures (Figs. 6–8, matching R2's suggestion of two or three) plus an anonymized 90-minute informal practitioner feedback summary; the Abstract is trimmed to 149 words; and overall length is reduced by &gt;20%.</p>
+<hr />
+<h2 id="sec-3">Point-by-Point Responses to Individual Reviewers</h2>
+<h3 id="sub-1">Reviewer 1 (R1)</h3>
+<ul><li><strong>R1.1 (Single-model dependence &amp; generalizability):</strong> Replaced the single-model dataset with 156 episodes across three distinct, cost-effective retrieval-capable LLMs (<code>DeepSeek-V4.1-Flash</code>, <code>GLM-5.3</code>, <code>Kimi-K3.2</code>), showing cross-model variation both overall and on the 8-task common subset, and strictly bounding all empirical claims in Sections 4.1 and 7.</li><li><strong>R1.2 (Reliability of interpretive coding &amp; transparency):</strong> Documented the exact two-layer primary coding provenance packaged as a reusable audit skill (deterministic log scripts + external LLM-assisted rubric audit distinct from the three evaluated models requiring verbatim quote citations + author consistency checks), strict non-imputation audit, and 15-episode blind two-evaluator human reliability study (<code>E01–E15</code>; Table 4, Section 4.2), with blind evidence materials and discrepancy adjudications archived in the supplement.</li><li><strong>R1.3 (Clarifying construct boundaries &amp; contribution):</strong> Added Table 1 contrasting knowledge availability for AI against IR/RAG, documentation usability, and coding-agent benchmarks, and aligned Table 2 and Appendix A verbatim with the frozen single-point rubric.</li></ul>
+<h3 id="sub-2">Reviewer 2 (R2)</h3>
+<ul><li><strong>R2.1 (Construct conflation of M7 in M11, M1 normalization, ordinal-scale arithmetic, &amp; sensitivity):</strong> Removed <code>M7</code> from <code>M11_ext</code>, fixed <code>M1</code> normalization to <code>(M1 - 1)/4</code>, added explicit measurement-scale caveats citing Stevens (1946), Liddell &amp; Kruschke (2018), and Jacobs &amp; Wallach (2021), foregrounded <code>M1–M10</code> with <strong>medians</strong> and <strong>task-clustered bootstrap CIs</strong> (Table 5, Fig. 2), and verified directional stability across 8 composite variants (including equal-weight additive, <code>obs_sec0</code>, and uniform <code>(s-1)/4</code> zero-anchoring) and 4 band-threshold schemes (Fig. 4B, Appendix B), transparently noting that <code>coeff_double</code> touches/spans zero.</li><li><strong>R2.2 (Retrieval configuration details, single-run variance, &amp; task authoring):</strong> Expanded Section 4.1 to specify the non-JS-rendering search/fetch tool return mechanics, the standardized 4-search/8-fetch budget (and logged 5th-search edge cases), how the 26 paired tasks were authored and scope-checked (with Task G ROCm/HIP and Task Z conceptual reference task separated from the 24 operational pairs), how early stopping couples M5 and M8, and an explicit caveat that single runs per model do not estimate within-configuration variance (Section 7).</li><li><strong>R2.3 (Literature on LLM self-calibration, deprecated APIs, LLM-as-judge, IRR, and debugging foraging):</strong> Integrated Kadavath et al. (2022), Xiong et al. (2024), Wang et al. (ICSE 2025, deprecated API usage), Zheng et al. (2023), Panickssery et al. (2024), McDonald et al. (2019), Krippendorff (2018), Lawrance et al. (2013), Wobbrock &amp; Kientz (2016), and Howard (2024, <code>/llms.txt</code>).</li><li><strong>R2.4 (Preserve strong conceptual framing, trim 15–20% length, &amp; HCI practitioner relevance):</strong> Restored the exact conceptual anchors you highlighted (<em>"internal model knowledge cannot make an inaccessible external source accessible"</em> and <em>"availability profile with an evidence trail"</em> in Section 1), condensed the 3-page matrix to Fig. 5 + four worked diagnostic cases (retaining your praised Tasks D and E alongside Tasks T and J), reduced the 6 design figures to 3 empirically mapped Before/After illustrations (Figs. 6–8, matching your suggestion of two or three), trimmed the Abstract to 149 words, and cut total length by &gt;20%. We also added an anonymized summary of a 90-minute practitioner alignment session with documentation-platform stakeholders (Section 6.1), transparently framing it as informal practitioner feedback on diagnostic relevance rather than a formal user evaluation.</li></ul>
+<h3 id="sub-3">Reviewer 3 (R3)</h3>
+<ul><li><strong>R3.1 (Distinguishing source quality vs. hosting-surface/tool barriers):</strong> Resolved all 778 official fetches in the 24-task corpus to exact requested URLs (<code>0</code> unresolved) and added the hosting-surface breakdown (Section 5.2, Fig. 3), uncovering CANN's <code>34.8%</code> vs. <code>2.1%</code> (<code>16.6×</code>) web-portal title-shell cliff and its direct episode-level association with M8 dispatch load.</li><li><strong>R3.2 (Unverified practitioner benefits &amp; design illustrations):</strong> Scoped all practitioner use cases and Figs. 6–8 explicitly as potential, unevaluated implications (Sections 1, 6, and 7), positioning the paper cleanly as an exploratory diagnostic method and empirical study.</li><li><strong>R3.3 (Transparency of missing/unresolved cells &amp; exact rubric reproducibility):</strong> Aligned Table 2 and Appendix A verbatim with our frozen single-point rubric (included in full in the supplement) and documented our strict non-imputation rule and full status ledger (<code>1,499</code> scored, <code>21</code> N/A, <code>28</code> insufficient evidence, <code>12</code> audited unresolved = <code>0.77%</code>) in Section 4.2.</li></ul>
+<p>We thank the committee again for helping us make this revision substantially stronger, tighter, and more transparent.</p>
+</div>
 
 <aside id="review-toc">
-  <div class="review-toc-title"><span class="review-toc-title-text">论文目录</span><button id="review-toc-toggle" type="button" aria-controls="review-toc-nav" aria-expanded="true">收起</button></div>
-  <nav id="review-toc-nav" aria-label="论文目录">
-    <ol>
+  <div class="review-toc-title"><span class="review-toc-title-text" id="review-toc-heading">论文目录</span><button id="review-toc-toggle" type="button" aria-controls="review-toc-nav" aria-expanded="true">收起</button></div>
+  <nav id="review-toc-nav" aria-label="审阅目录">
+    <ol id="toc-paper">
       <li class="toc-main"><a href="#摘要">摘要</a></li>
       <li class="toc-main"><a href="#关键词">关键词</a></li>
       <li class="toc-main"><a href="#引言">1. 引言</a></li>
@@ -412,14 +466,31 @@ body.review-toc-collapsed{padding-top:72px}
       <li class="toc-main"><a href="#附录A">附录 A：量规规则摘要</a></li>
       <li class="toc-main"><a href="#附录B">附录 B：分档阈值敏感性</a></li>
     </ol>
+    <ol id="toc-response" style="display:none">
+      <li class="toc-main"><a href="#sec-1">Executive Summary of Revisions (AC Required Changes #1–#4)</a></li>
+      <li class="toc-main"><a href="#sec-2">Response to Associate Chair (Meta-Review)</a></li>
+      <li class="toc-main"><a href="#sec-3">Point-by-Point Responses to Individual Reviewers</a></li>
+      <li class="toc-sub"><a href="#sub-1">Reviewer 1 (R1)</a></li>
+      <li class="toc-sub"><a href="#sub-2">Reviewer 2 (R2)</a></li>
+      <li class="toc-sub"><a href="#sub-3">Reviewer 3 (R3)</a></li>
+    </ol>
   </nav>
 </aside>
 
 <script>
 (()=>{
 const tocNav=document.querySelector('#review-toc nav');
-const tocLinks=[...tocNav.querySelectorAll('a')];
-const sections=tocLinks.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))));
+const tocPaper=document.getElementById('toc-paper');
+const tocResp=document.getElementById('toc-response');
+const tocHeading=document.getElementById('review-toc-heading');
+const tabBtns=[...document.querySelectorAll('.tab-btn')];
+const panePaper=document.getElementById('pane-paper');
+const paneResp=document.getElementById('pane-response');
+let activeTab='paper';
+
+function getActiveLinks(){
+  return [...(activeTab==='paper'?tocPaper:tocResp).querySelectorAll('a')];
+}
 let pending=false,tocScrollTimer;
 tocNav.addEventListener('scroll',()=>{
  tocNav.classList.add('is-scrolling');
@@ -427,13 +498,37 @@ tocNav.addEventListener('scroll',()=>{
  tocScrollTimer=setTimeout(()=>tocNav.classList.remove('is-scrolling'),700);
 },{passive:true});
 function updateToc(){
+ const links=getActiveLinks();
+ const sections=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))));
  let current=0;
  for(let i=0;i<sections.length;i++){if(sections[i]&&sections[i].getBoundingClientRect().top<=110)current=i;else break;}
- tocLinks.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+ links.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
  pending=false;
 }
 window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(updateToc);}},{passive:true});
-updateToc();
+
+function switchTab(tab, pushScroll){
+  activeTab=(tab==='response')?'response':'paper';
+  panePaper.classList.toggle('active',activeTab==='paper');
+  paneResp.classList.toggle('active',activeTab==='response');
+  tocPaper.style.display=activeTab==='paper'?'':'none';
+  tocResp.style.display=activeTab==='response'?'':'none';
+  tocHeading.textContent=activeTab==='paper'?'论文目录':'回复信导航';
+  tabBtns.forEach(b=>{
+    const on=b.dataset.tab===activeTab;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-selected',String(on));
+  });
+  try{localStorage.setItem('chi7561-review-tab',activeTab);}catch(e){}
+  if(pushScroll)window.scrollTo({top:0,behavior:'instant'});
+  updateToc();
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab,true)));
+
+const params=new URLSearchParams(window.location.search);
+const initTab=params.get('tab')||(function(){try{return localStorage.getItem('chi7561-review-tab');}catch(e){return null;}})()||'paper';
+switchTab(initTab,false);
+
 const btn=document.getElementById('review-toc-toggle');
 function setCollapsed(c){
  document.body.classList.toggle('review-toc-collapsed',c);
