@@ -32,7 +32,7 @@ RESULTS_JSON = (
     / "revisions"
     / "scoring-point-rules-20260922"
     / "reassessment"
-    / "workflow-v1"
+    / "workflow-v1-m4-revised"
     / "consolidated"
     / "results.json"
 )
