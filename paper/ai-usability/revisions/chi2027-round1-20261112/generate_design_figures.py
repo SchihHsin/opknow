@@ -226,13 +226,13 @@ FIG6_HTML = f"""<!DOCTYPE html>
     <div class="browser">
       <div class="bbar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="url">hiascend.com/.../82RC1alpha003/opdevg/atlas_ascendc_10_0006.html</span>
+        <span class="url">docs.example-sdk.org/.../v8.2/opdev/custom_op_guide.html</span>
       </div>
       <div class="bbody">
         <div class="spa-meta">
-          &lt;title&gt;Operator Development &ndash; CANN Docs&lt;/title&gt;<br>
+          &lt;title&gt;Operator Development &ndash; Accelerator SDK Docs&lt;/title&gt;<br>
           Nav: Home / Developers / Docs / Community / Download ...<br>
-          meta: &ldquo;Compile &rarr; custom_opp_*.run &rarr; deploy to OPP...&rdquo;
+          meta: &ldquo;Compile &rarr; custom_op_*.run &rarr; deploy to runtime...&rdquo;
         </div>
         <div class="spa-empty">
           <div class="big">&mdash; 0 characters of technical body &mdash;</div>
@@ -250,23 +250,23 @@ FIG6_HTML = f"""<!DOCTYPE html>
     <div class="browser">
       <div class="bbar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="url">hiascend.com/docs/atc-model-conversion</span>
+        <span class="url">docs.example-sdk.org/guides/model-conversion</span>
         <span class="pill-mini">.md</span>
         <span class="pill-mini">/llms.txt</span>
       </div>
       <div class="bbody">
         <div>
           <div class="doc-head">
-            <h4>Convert ONNX to .om via ATC</h4>
-            <span class="ver-tag">SSR HTML &amp; Synced .md &middot; CANN 8.x</span>
+            <h4>Convert ONNX Model for Accelerator</h4>
+            <span class="ver-tag">SSR HTML &amp; Synced .md &middot; SDK v8.x</span>
           </div>
-          <div class="code-block"><span class="kw">atc</span> --model=resnet50.onnx --framework=5 --output=resnet50
-    --input_shape="actual_input_1:1,3,224,224"
-    --soc_version=&lt;soc_version&gt;</div>
+          <div class="code-block"><span class="kw">sdk-convert</span> --model=resnet50.onnx --framework=onnx
+    --input_shape="input_0:1,3,224,224"
+    --target=&lt;device_arch&gt; --output=resnet50.bin</div>
           <table class="mini">
             <tr><th style="width:32%">Parameter</th><th>Specification (directly in initial HTML / .md)</th></tr>
-            <tr><td><code>--framework</code></td><td><code>5</code> = ONNX (complete parameter table fetchable)</td></tr>
-            <tr><td><code>--soc_version</code></td><td>Queried via <code>npu-smi info</code> (verbatim steps)</td></tr>
+            <tr><td><code>--framework</code></td><td><code>onnx</code> (complete parameter table fetchable)</td></tr>
+            <tr><td><code>--target</code></td><td>Queried via <code>sdk-smi info</code> (verbatim steps)</td></tr>
           </table>
         </div>
         <div class="muted-foot">Pre-release check: no-JS fetch verifies commands, parameter tables, and version header remain intact.</div>
@@ -458,7 +458,7 @@ FIG7_HTML = f"""<!DOCTYPE html>
     <div class="browser">
       <div class="bbar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="url">hiascend.com/recipes/custom-operator-end-to-end</span>
+        <span class="url">docs.example-sdk.org/recipes/custom-op-end-to-end</span>
       </div>
       <div class="recipe-shell">
         <div class="recipe-nav">
@@ -481,8 +481,8 @@ FIG7_HTML = f"""<!DOCTYPE html>
               <div class="st-node"><div class="st-dot"></div>Verify</div>
             </div>
             <div class="recipe-bottom">
-              <div class="code-block" style="font-size:9.8px; padding:8px 9px;"><span class="kw">bash</span> build.sh --soc=910B
-./install_opp.sh
+              <div class="code-block" style="font-size:9.8px; padding:8px 9px;"><span class="kw">bash</span> build.sh --arch=&lt;dev&gt;
+./install_pkg.sh
 <span class="kw">python3</span> verify_op.py</div>
               <div class="check-card">
                 <div>&#10003; Expected logs</div>
@@ -573,21 +573,21 @@ FIG8_HTML = f"""<!DOCTYPE html>
     <div class="browser">
       <div class="bbar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="url">Search: hiascend atc model conversion (observed hits)</span>
+        <span class="url">Search: accelerator sdk model conversion (observed pattern)</span>
       </div>
       <div class="bbody">
         <div>
           <div class="serp-item">
-            <div class="serp-title">Convert ONNX to .om &ndash; <span class="vbad">CANN Commercial 8.0.RC2</span></div>
-            <div class="serp-url">hiascend.com/document/detail/zh/canncommercial/80RC2/quickstart/quickstart_18_0012.html</div>
+            <div class="serp-title">Convert ONNX Model &ndash; <span class="vbad">SDK Commercial v8.0-RC2</span></div>
+            <div class="serp-url">docs.example-sdk.org/commercial/v8.0-rc2/quickstart/model_convert.html</div>
           </div>
           <div class="serp-item">
-            <div class="serp-title">Convert ONNX to .om &ndash; <span class="vbad">CANN Commercial 8.0.RC3</span></div>
-            <div class="serp-url">hiascend.com/document/detail/zh/canncommercial/80RC3/quickstart/quickstart_18_0010.html</div>
+            <div class="serp-title">Convert ONNX Model &ndash; <span class="vbad">SDK Commercial v8.0-RC3</span></div>
+            <div class="serp-url">docs.example-sdk.org/commercial/v8.0-rc3/quickstart/model_convert.html</div>
           </div>
           <div class="serp-item">
-            <div class="serp-title">Convert ONNX to .om &ndash; <span class="vbad">CANN Community 800alpha001</span></div>
-            <div class="serp-url">hiascend.com/document/detail/zh/CANNCommunityEdition/800alpha001/.../quickstart_18_0010.html</div>
+            <div class="serp-title">Convert ONNX Model &ndash; <span class="vbad">SDK Community v8.0-alpha</span></div>
+            <div class="serp-url">docs.example-sdk.org/community/v8.0-alpha/quickstart/model_convert.html</div>
           </div>
         </div>
         <div class="muted-foot">Parallel version trees lack canonical pointers; driver/toolkit/framework compatibility must be stitched across sites manually.</div>
@@ -603,14 +603,14 @@ FIG8_HTML = f"""<!DOCTYPE html>
     <div class="browser">
       <div class="bbar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="url">hiascend.com/compat-picker (illustrative URL)</span>
+        <span class="url">docs.example-sdk.org/compat-lookup (illustrative URL)</span>
       </div>
       <div class="bbody">
         <div>
           <div class="picker-row">
             <div class="picker-field">
               <label>Target Device</label>
-              <div class="select-mock"><span>Atlas 800T A2</span><span style="color:#64748b;">&#9662;</span></div>
+              <div class="select-mock"><span>Accelerator-A2</span><span style="color:#64748b;">&#9662;</span></div>
             </div>
             <div class="picker-field">
               <label>Framework Version</label>
@@ -624,11 +624,11 @@ FIG8_HTML = f"""<!DOCTYPE html>
             </div>
             <table class="mini">
               <tr><th style="width:42%">Component</th><th>Supported Version (placeholder)</th></tr>
-              <tr><td>CANN Toolkit</td><td><code>8.0.RC2</code> (canonical link)</td></tr>
+              <tr><td>SDK Toolkit</td><td><code>8.0.x</code> (canonical link)</td></tr>
               <tr><td>Driver / Firmware</td><td><code>24.1.x</code> (unlisted combos flagged)</td></tr>
-              <tr><td>Integration Pkg</td><td><code>torch_npu 2.1.0.postN</code></td></tr>
+              <tr><td>Integration Pkg</td><td><code>sdk-torch 2.1.0.postN</code></td></tr>
             </table>
-            <div class="code-block" style="margin-top:6px; padding:5px 8px; font-size:10px;"><span class="kw">pip3 install</span> torch==2.1.0 torch_npu==2.1.0.postN <span class="cm"># placeholder</span></div>
+            <div class="code-block" style="margin-top:6px; padding:5px 8px; font-size:10px;"><span class="kw">pip3 install</span> torch==2.1.0 sdk-torch==2.1.0.postN <span class="cm"># placeholder</span></div>
           </div>
         </div>
       </div>
