@@ -17,7 +17,7 @@ from build_response_letter_html import md_to_html
 REV = Path(__file__).resolve().parent
 FIG_DIR = REV / "figures-3model"
 OUT_HTML = REV / "manuscript-cn-r1-review.html"
-RESP_MD = REV / "response-letter-r1.md"
+RESP_MD = REV / "response-letter-r1-cn.md"
 
 
 def img_data(name: str) -> str:
@@ -112,12 +112,12 @@ hr{{border:0;border-top:1px solid var(--line);margin:28px 0}}
 <body>
 <div class="edition">
   <span>CHI 2027 Round-1 Major Revision 定稿审阅台（论文中文全文 + Response Letter 合一版）</span>
-  <span>Submission #7561 · 实时同步 <code>response-letter-r1.md</code></span>
+  <span>Submission #7561 · 实时同步 <code>response-letter-r1-cn.md</code></span>
 </div>
 
 <div class="tab-bar" role="tablist" aria-label="审阅文档切换">
   <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="paper">📄 论文中文全文</button>
-  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="response">✉️ Response Letter</button>
+  <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="response">✉️ 回复信（中文）</button>
 </div>
 
 <div id="pane-paper" class="tab-pane active">
@@ -446,9 +446,9 @@ hr{{border:0;border-top:1px solid var(--line);margin:28px 0}}
 
 <div id="pane-response" class="tab-pane">
   <div class="r1-banner">
-    <strong>Response Letter 说明：</strong> 本页内容由 <code>response-letter-r1.md</code> 自动同步生成，与提交给 CHI 2027 审稿人的逐条回复信完全一致。
+    <strong>回复信说明：</strong> 本页为提交给 CHI 2027 审稿人的英文回复信（<code>response-letter-r1.md</code>）逐条中文对应版，方便你审阅核对；实际交稿请使用英文版 <code>response-letter-r1.md</code>。
   </div>
-  <h1>CHI 2027 Paper #7561 — Point-by-Point Response Letter (Round-1 Major Revision)</h1>
+  <h1>CHI 2027 投稿 #7561 — 逐条审稿意见回复信（第一轮大修中文审阅版）</h1>
   {resp_body}
 </div>
 
