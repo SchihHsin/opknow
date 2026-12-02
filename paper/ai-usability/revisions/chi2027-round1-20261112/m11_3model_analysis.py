@@ -39,8 +39,8 @@ MODEL_LABELS = {
     "kimi-k3-2": "Kimi-K3.2",
 }
 INDICATORS = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10"]
-MAIN_TASKS = [chr(c) for c in range(ord("A"), ord("Z"))]  # A..Y (25 tasks)
-ALL_TASKS = MAIN_TASKS + ["Z"]
+MAIN_TASKS = [chr(c) for c in range(ord("A"), ord("Z")) if chr(c) != "G"]  # 24 operational CANN/CUDA tasks (excl. G ROCm/HIP & Z conceptual)
+ALL_TASKS = MAIN_TASKS + ["G", "Z"]
 
 BAND_SCHEMES = {
     "default_24_45_63_80": [24, 45, 63, 80],
@@ -194,6 +194,27 @@ def paired_bootstrap_ci(diffs: list[float], n_boot: int = 10000, seed: int = 202
     return (round(lo, 3), round(hi, 3))
 
 
+def task_clustered_bootstrap_ci(
+    task_diffs: dict[str, list[float]], n_boot: int = 10000, seed: int = 20271127
+) -> tuple[float | None, float | None]:
+    tasks = sorted(t for t, v in task_diffs.items() if v)
+    if not tasks:
+        return (None, None)
+    if len(tasks) == 1:
+        m = statistics.mean(task_diffs[tasks[0]])
+        return (round(m, 3), round(m, 3))
+    rng = random.Random(seed)
+    k = len(tasks)
+    means = []
+    for _ in range(n_boot):
+        sampled = []
+        for _i in range(k):
+            sampled.extend(task_diffs[tasks[rng.randrange(k)]])
+        means.append(sum(sampled) / len(sampled))
+    means.sort()
+    return (round(percentile(means, 0.025), 3), round(percentile(means, 0.975), 3))
+
+
 def paired_summary(pairs: list[tuple[float, float]]) -> dict:
     """pairs is list of (cann_val, cuda_val)."""
     if not pairs:
@@ -251,22 +272,24 @@ def main():
     }
 
     main_rows = [r for r in rows if r["task"] in MAIN_TASKS]
+    g_rows = [r for r in rows if r["task"] == "G"]
     z_rows = [r for r in rows if r["task"] == "Z"]
 
-    # 1. Status audit across M1-M10 (main 150 and all 156)
+    # 1. Status audit across M1-M10 (main 144 and all 156)
     status_audit = {}
     for m in INDICATORS + ["M11"]:
         status_audit[m] = {
             "all156": dict(Counter(get_status(r, m) for r in rows)),
-            "main150": dict(Counter(get_status(r, m) for r in main_rows)),
+            "main144": dict(Counter(get_status(r, m) for r in main_rows)),
         }
 
-    # 2. Individual indicator breakdown (M1-M10) on MAIN 150 (pooled + per model)
+    # 2. Individual indicator breakdown (M1-M10) on MAIN 144 (pooled + per model)
     indicator_results = {}
     for m in INDICATORS:
         cann_all = [s for r in main_rows if r["ecosystem"] == "cann" and (s := get_score(r, m)) is not None]
         cuda_all = [s for r in main_rows if r["ecosystem"] == "cuda" and (s := get_score(r, m)) is not None]
         pairs_all = []
+        task_diffs = defaultdict(list)
         per_model = {}
         for mdl in MODELS:
             mpairs = []
@@ -282,32 +305,43 @@ def main():
                 if sc is not None and su is not None:
                     mpairs.append((sc, su))
                     pairs_all.append((sc, su))
+                    task_diffs[t].append(su - sc)
             per_model[mdl] = {
                 "cann": desc_stats(mcann),
                 "cuda": desc_stats(mcuda),
                 "paired": paired_summary(mpairs),
             }
-        # Task-level averaged pairs (mean across available models per task)
+        ep_sum = paired_summary(pairs_all)
+        cl_lo, cl_hi = task_clustered_bootstrap_ci(task_diffs)
+        ep_sum["task_clustered_ci95_lo"] = cl_lo
+        ep_sum["task_clustered_ci95_hi"] = cl_hi
+        # Task-level averaged pairs (model-matched only)
         task_pairs = []
         for t in MAIN_TASKS:
-            tc = [s for mdl in MODELS if (s := get_score(idx[(t, mdl, "cann")], m)) is not None]
-            tu = [s for mdl in MODELS if (s := get_score(idx[(t, mdl, "cuda")], m)) is not None]
-            if tc and tu:
-                task_pairs.append((statistics.mean(tc), statistics.mean(tu)))
+            tp = [
+                (sc, su)
+                for mdl in MODELS
+                if (sc := get_score(idx[(t, mdl, "cann")], m)) is not None
+                and (su := get_score(idx[(t, mdl, "cuda")], m)) is not None
+            ]
+            if tp:
+                task_pairs.append((statistics.mean(p[0] for p in tp), statistics.mean(p[1] for p in tp)))
         indicator_results[m] = {
             "cann_pooled": desc_stats(cann_all),
             "cuda_pooled": desc_stats(cuda_all),
-            "episode_paired": paired_summary(pairs_all),
+            "episode_paired": ep_sum,
             "task_level_paired": paired_summary(task_pairs),
             "per_model": per_model,
         }
 
-    # 3. Composite Sensitivity Matrix (MAIN 150)
+    # 3. Composite Sensitivity Matrix (MAIN 144)
     sensitivity_results = {}
     for sname, params in SCENARIOS.items():
         cann_vals = []
         cuda_vals = []
         pairs_all = []
+        task_diffs = defaultdict(list)
+        model_task_pairs = defaultdict(dict)
         per_model = {}
         for mdl in MODELS:
             mpairs = []
@@ -325,26 +359,38 @@ def main():
                 if vc is not None and vu is not None:
                     mpairs.append((vc, vu))
                     pairs_all.append((vc, vu))
+                    task_diffs[t].append(vu - vc)
+                    model_task_pairs[mdl][t] = (vc, vu)
             per_model[mdl] = {
                 "cann": desc_stats(mcann),
                 "cuda": desc_stats(mcuda),
                 "paired": paired_summary(mpairs),
             }
+        common_tasks = sorted(set.intersection(*(set(model_task_pairs[mdl].keys()) for mdl in MODELS))) if all(model_task_pairs[mdl] for mdl in MODELS) else []
+        common_subset = {
+            mdl: paired_summary([model_task_pairs[mdl][t] for t in common_tasks])
+            for mdl in MODELS
+        }
+        ep_sum = paired_summary(pairs_all)
+        cl_lo, cl_hi = task_clustered_bootstrap_ci(task_diffs)
+        ep_sum["task_clustered_ci95_lo"] = cl_lo
+        ep_sum["task_clustered_ci95_hi"] = cl_hi
         task_pairs = []
         for t in MAIN_TASKS:
-            tc = [v for mdl in MODELS if (v := compute_composite(idx[(t, mdl, "cann")], **params)) is not None]
-            tu = [v for mdl in MODELS if (v := compute_composite(idx[(t, mdl, "cuda")], **params)) is not None]
-            if tc and tu:
-                task_pairs.append((statistics.mean(tc), statistics.mean(tu)))
+            tp = [model_task_pairs[mdl][t] for mdl in MODELS if t in model_task_pairs[mdl]]
+            if tp:
+                task_pairs.append((statistics.mean(p[0] for p in tp), statistics.mean(p[1] for p in tp)))
         sensitivity_results[sname] = {
             "params": params,
             "computable_total": len(cann_vals) + len(cuda_vals),
-            "computable_pct": round(100.0 * (len(cann_vals) + len(cuda_vals)) / 150.0, 1),
+            "computable_pct": round(100.0 * (len(cann_vals) + len(cuda_vals)) / 144.0, 1),
             "cann_pooled": desc_stats(cann_vals),
             "cuda_pooled": desc_stats(cuda_vals),
-            "episode_paired": paired_summary(pairs_all),
+            "episode_paired": ep_sum,
             "task_level_paired": paired_summary(task_pairs),
             "per_model": per_model,
+            "common_tasks": common_tasks,
+            "common_subset_per_model": common_subset,
         }
 
     # 4. Band cut-point sensitivity on primary_m11_ext (MAIN 150)
@@ -401,24 +447,40 @@ def main():
                     cann_m[m].append(sc)
                 if su is not None:
                     cuda_m[m].append(su)
-        cm = round(statistics.mean(cann_ext), 2) if cann_ext else None
-        um = round(statistics.mean(cuda_ext), 2) if cuda_ext else None
-        diff = round(um - cm, 2) if (cm is not None and um is not None) else None
+        # Strict model-matched means for task-level comparison
+        cm_paired = round(statistics.mean(p[0] for p in pair_ext), 2) if pair_ext else None
+        um_paired = round(statistics.mean(p[1] for p in pair_ext), 2) if pair_ext else None
+        diff_paired = round(um_paired - cm_paired, 2) if pair_ext else None
+        cm_unpaired = round(statistics.mean(cann_ext), 2) if cann_ext else None
+        um_unpaired = round(statistics.mean(cuda_ext), 2) if cuda_ext else None
         task_table.append({
             "task": t,
             "cann_n": len(cann_ext),
             "cuda_n": len(cuda_ext),
             "paired_n": len(pair_ext),
-            "cann_m11_ext": cm,
-            "cuda_m11_ext": um,
-            "diff_m11_ext": diff,
+            "cann_m11_ext": cm_paired,
+            "cuda_m11_ext": um_paired,
+            "diff_m11_ext": diff_paired,
+            "cann_m11_ext_unpaired": cm_unpaired,
+            "cuda_m11_ext_unpaired": um_unpaired,
             "cann_m11_obs": round(statistics.mean(cann_obs), 2) if cann_obs else None,
             "cuda_m11_obs": round(statistics.mean(cuda_obs), 2) if cuda_obs else None,
             "cann_indicators": {m: round(statistics.mean(cann_m[m]), 2) if cann_m[m] else None for m in INDICATORS},
             "cuda_indicators": {m: round(statistics.mean(cuda_m[m]), 2) if cuda_m[m] else None for m in INDICATORS},
         })
 
-    # 6. Task Z summary
+    # 6. Task G (ROCm/HIP migration) and Task Z (conceptual control) summaries
+    g_summary = {}
+    for eco in ("cann", "cuda"):
+        erows = [r for r in g_rows if r["ecosystem"] == eco]
+        g_summary[eco] = {
+            m: desc_stats([s for r in erows if (s := get_score(r, m)) is not None])
+            for m in INDICATORS
+        }
+        g_summary[eco]["primary_m11_ext"] = desc_stats(
+            [v for r in erows if (v := compute_composite(r, **SCENARIOS["primary_m11_ext"])) is not None]
+        )
+
     z_summary = {}
     for eco in ("cann", "cuda"):
         erows = [r for r in z_rows if r["ecosystem"] == eco]
@@ -436,12 +498,14 @@ def main():
         "rule_version": raw.get("rule_version"),
         "total_rows": len(rows),
         "main_rows": len(main_rows),
+        "g_rows": len(g_rows),
         "z_rows": len(z_rows),
         "status_audit": status_audit,
-        "indicator_results_main150": indicator_results,
-        "sensitivity_results_main150": sensitivity_results,
-        "band_sensitivity_main150": band_sensitivity,
+        "indicator_results_main144": indicator_results,
+        "sensitivity_results_main144": sensitivity_results,
+        "band_sensitivity_main144": band_sensitivity,
         "task_table_all26": task_table,
+        "task_g_summary": g_summary,
         "task_z_summary": z_summary,
     }
     OUT_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -451,64 +515,56 @@ def main():
     md.append("# CHI 2027 R1 — 3-Model Dataset Full Statistical & AC #1 Sensitivity Report")
     md.append("")
     md.append(f"- **Frozen Source**: `{RESULTS_PATH.name}` (`sha256: {out['source_results_sha256'][:16]}...`)")
-    md.append(f"- **Rule Version**: `{out['rule_version']}` · **Sample**: 150 main episodes (Tasks A–Y × 2 ecosystems × 3 models) + 6 conceptual control episodes (Task Z)")
-    md.append("- **Models**: DeepSeek-V4.1-Flash, GLM-5.3, Kimi-K3.2 (zero Claude episodes)")
+    md.append(f"- **Rule Version**: `{out['rule_version']}` · **Sample**: 144 primary operational CANN/CUDA episodes (24 tasks A–F, H–Y × 2 ecosystems × 3 models) + 6 separate ROCm/HIP migration episodes (Task G) + 6 conceptual control episodes (Task Z)")
+    md.append("- **Models**: DeepSeek-V4.1-Flash, GLM-5.3, Kimi-K3.2")
     md.append("")
 
-    md.append("## 1. AC #1 Primary Composite (`M11_ext`) & Sensitivity Matrix (Tasks A–Y, N = 150)")
+    md.append("## 1. AC #1 Primary Composite (`M11_ext`) & Sensitivity Matrix (24 Operational Tasks, N = 144)")
     md.append("")
-    md.append("| Variant | Computable | Paired n (ep) | CANN Paired Mean | CUDA Paired Mean | Paired Δ (CUDA−CANN) | 95% Bootstrap CI | CUDA > CANN / CANN > CUDA / Tie |")
-    md.append("|---|--:|--:|--:|--:|--:|---|---|")
+    md.append("| Variant | Computable | Paired n (ep) | CANN Mean | CUDA Mean | Paired Δ | Episode 95% CI | Task-Clustered 95% CI | Wins (CUDA/CANN/Tie) |")
+    md.append("|---|--:|--:|--:|--:|--:|---|---|---|")
     for sname, s in sensitivity_results.items():
         ep = s["episode_paired"]
         md.append(
-            f"| `{sname}` | {s['computable_total']}/150 ({s['computable_pct']}%) | {ep['n_pairs']} | "
+            f"| `{sname}` | {s['computable_total']}/144 ({s['computable_pct']}%) | {ep['n_pairs']} | "
             f"{ep['cann_mean']:.2f} | {ep['cuda_mean']:.2f} | **{ep['diff_mean']:+.2f}** | "
-            f"[{ep['ci95_lo']:+.2f}, {ep['ci95_hi']:+.2f}] | {ep['cuda_higher']} / {ep['cann_higher']} / {ep['tie']} |"
+            f"[{ep['ci95_lo']:+.2f}, {ep['ci95_hi']:+.2f}] | "
+            f"[{ep['task_clustered_ci95_lo']:+.2f}, {ep['task_clustered_ci95_hi']:+.2f}] | "
+            f"{ep['cuda_higher']} / {ep['cann_higher']} / {ep['tie']} |"
         )
     md.append("")
 
-    md.append("### Per-Model Paired Breakdown on Primary `M11_ext` (No M7, `(M1-1)/4`, `a=0.30, b=0.10`)")
+    md.append("### Per-Model Paired Breakdown on Primary `M11_ext` (All Available Pairs & Common 8-Task Subset)")
     md.append("")
-    md.append("| Model | Paired Tasks (of 25) | CANN Mean | CUDA Mean | Paired Δ | 95% Bootstrap CI | CUDA > CANN / CANN > CUDA / Tie |")
-    md.append("|---|--:|--:|--:|--:|---|---|")
     prim = sensitivity_results["primary_m11_ext"]
+    md.append(f"Common matched tasks across all 3 models ({len(prim['common_tasks'])} tasks): `{', '.join(prim['common_tasks'])}`")
+    md.append("")
+    md.append("| Model | Available Pairs (of 24) | CANN Mean | CUDA Mean | Paired Δ | 95% Bootstrap CI | Common-Task Subset Δ (n) |")
+    md.append("|---|--:|--:|--:|--:|---|--:|")
     for mdl in MODELS:
         pm = prim["per_model"][mdl]["paired"]
+        cm_sub = prim["common_subset_per_model"][mdl]
         md.append(
             f"| {MODEL_LABELS[mdl]} | {pm['n_pairs']} | {pm['cann_mean']:.2f} | {pm['cuda_mean']:.2f} | "
             f"**{pm['diff_mean']:+.2f}** | [{pm['ci95_lo']:+.2f}, {pm['ci95_hi']:+.2f}] | "
-            f"{pm['cuda_higher']} / {pm['cann_higher']} / {pm['tie']} |"
+            f"**{cm_sub['diff_mean']:+.2f}** ({cm_sub['n_pairs']}) |"
         )
     md.append("")
 
-    md.append("### Per-Model Paired Breakdown on Observed-Support `M11_ext_obs_sec0` (`SEC=0` when M6 is N/A or unscorable)")
+    md.append("## 2. Individual Indicators (`M1–M10`) Paired Comparison (24 Operational Tasks, N = 144)")
     md.append("")
-    md.append("| Model | Paired Tasks (of 25) | CANN Mean | CUDA Mean | Paired Δ | 95% Bootstrap CI | CUDA > CANN / CANN > CUDA / Tie |")
-    md.append("|---|--:|--:|--:|--:|---|---|")
-    obs = sensitivity_results["m11_ext_obs_sec0"]
-    for mdl in MODELS:
-        pm = obs["per_model"][mdl]["paired"]
-        md.append(
-            f"| {MODEL_LABELS[mdl]} | {pm['n_pairs']} | {pm['cann_mean']:.2f} | {pm['cuda_mean']:.2f} | "
-            f"**{pm['diff_mean']:+.2f}** | [{pm['ci95_lo']:+.2f}, {pm['ci95_hi']:+.2f}] | "
-            f"{pm['cuda_higher']} / {pm['cann_higher']} / {pm['tie']} |"
-        )
-    md.append("")
-
-    md.append("## 2. Individual Indicators (`M1–M10`) Paired Comparison (Tasks A–Y, N = 150)")
-    md.append("")
-    md.append("| Indicator | Scored (of 150) | Paired n (ep) | CANN Mean (SD) | CUDA Mean (SD) | Paired Δ (CUDA−CANN) | 95% Bootstrap CI | CUDA > CANN / CANN > CUDA / Tie |")
-    md.append("|---|--:|--:|--:|--:|--:|---|---|")
+    md.append("| Indicator | Scored (of 144) | Paired n | CANN Mean (SD) [Med] | CUDA Mean (SD) [Med] | Paired Δ | Episode 95% CI | Task-Clustered 95% CI | Wins (CUDA/CANN/Tie) |")
+    md.append("|---|--:|--:|--:|--:|--:|---|---|---|")
     for m in INDICATORS:
         ir = indicator_results[m]
         ep = ir["episode_paired"]
         sc_n = ir["cann_pooled"]["n"] + ir["cuda_pooled"]["n"]
         md.append(
-            f"| **{m}** | {sc_n}/150 | {ep['n_pairs']} | "
-            f"{ir['cann_pooled']['mean']:.2f} ({ir['cann_pooled']['sd']:.2f}) | "
-            f"{ir['cuda_pooled']['mean']:.2f} ({ir['cuda_pooled']['sd']:.2f}) | "
+            f"| **{m}** | {sc_n}/144 | {ep['n_pairs']} | "
+            f"{ir['cann_pooled']['mean']:.2f} ({ir['cann_pooled']['sd']:.2f}) [{ir['cann_pooled']['median']:.1f}] | "
+            f"{ir['cuda_pooled']['mean']:.2f} ({ir['cuda_pooled']['sd']:.2f}) [{ir['cuda_pooled']['median']:.1f}] | "
             f"**{ep['diff_mean']:+.2f}** | [{ep['ci95_lo']:+.2f}, {ep['ci95_hi']:+.2f}] | "
+            f"[{ep['task_clustered_ci95_lo']:+.2f}, {ep['task_clustered_ci95_hi']:+.2f}] | "
             f"{ep['cuda_higher']} / {ep['cann_higher']} / {ep['tie']} |"
         )
     md.append("")
@@ -525,7 +581,7 @@ def main():
         md.append(f"| **{m}** | {cells[0]} | {cells[1]} | {cells[2]} |")
     md.append("")
 
-    md.append("## 3. Score-Band Cut-Point Sensitivity (`primary_m11_ext`, Tasks A–Y)")
+    md.append("## 3. Score-Band Cut-Point Sensitivity (`primary_m11_ext`, 24 Operational Tasks)")
     md.append("")
     md.append("| Band Scheme | Cuts | CANN [B1, B2, B3, B4, B5] | CUDA [B1, B2, B3, B4, B5] |")
     md.append("|---|---|---|---|")
@@ -535,19 +591,19 @@ def main():
         md.append(f"| `{bname}` | {bs['cuts']} | {c_arr} | {u_arr} |")
     md.append("")
 
-    md.append("## 4. Task-Level Diagnostic Profile (`primary_m11_ext`, Tasks A–Z)")
+    md.append("## 4. Task-Level Diagnostic Profile (Strict Model-Matched Pairs on `primary_m11_ext`)")
     md.append("")
-    md.append("| Task | CANN `M11_ext` (n) | CUDA `M11_ext` (n) | Δ (CUDA−CANN) | CANN M3 / M8 / M7 | CUDA M3 / M8 / M7 |")
-    md.append("|---|---:|---:|---:|---|---|")
+    md.append("| Task | Matched Pairs (n) | CANN Paired Mean | CUDA Paired Mean | Matched Δ | CANN M3 / M8 / M7 | CUDA M3 / M8 / M7 |")
+    md.append("|---|---:|---:|---:|---:|---|---|")
     for row in task_table:
-        cm = f"{row['cann_m11_ext']:.1f} ({row['cann_n']})" if row["cann_m11_ext"] is not None else "— (0)"
-        um = f"{row['cuda_m11_ext']:.1f} ({row['cuda_n']})" if row["cuda_m11_ext"] is not None else "— (0)"
+        cm = f"{row['cann_m11_ext']:.1f}" if row["cann_m11_ext"] is not None else "—"
+        um = f"{row['cuda_m11_ext']:.1f}" if row["cuda_m11_ext"] is not None else "—"
         df = f"**{row['diff_m11_ext']:+.1f}**" if row["diff_m11_ext"] is not None else "—"
         ci = row["cann_indicators"]
         ui = row["cuda_indicators"]
         c_str = f"{ci['M3']:.1f} / {ci['M8']:.1f} / {ci['M7']:.1f}"
         u_str = f"{ui['M3']:.1f} / {ui['M8']:.1f} / {ui['M7']:.1f}"
-        md.append(f"| **{row['task']}** | {cm} | {um} | {df} | {c_str} | {u_str} |")
+        md.append(f"| **{row['task']}** | {row['paired_n']} | {cm} | {um} | {df} | {c_str} | {u_str} |")
 
     OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"Wrote {OUT_JSON} and {OUT_MD}")

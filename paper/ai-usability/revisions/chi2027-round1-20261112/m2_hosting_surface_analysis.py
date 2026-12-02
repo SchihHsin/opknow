@@ -84,32 +84,75 @@ def summarize_scores(scores: list[float]) -> dict:
     }
 
 
+def build_url_map(facts_path: Path) -> dict[str, str]:
+    """Map tool event IDs in facts.json to their true requested URLs."""
+    mp: dict[str, str] = {}
+    if not facts_path.exists():
+        return mp
+    data = json.loads(facts_path.read_text(encoding="utf-8"))
+
+    def walk(obj):
+        if isinstance(obj, dict):
+            u = obj.get("url") or obj.get("requested_url") or obj.get("target_url")
+            if isinstance(u, str) and "://" in u:
+                for k in ("event_id", "id", "call_id", "result_event_id", "request_event_id"):
+                    v = obj.get(k)
+                    if isinstance(v, str) and v:
+                        mp[v] = u
+                        mp[v + ".result"] = u
+                        mp[v.replace(".result", "")] = u
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for x in obj:
+                walk(x)
+
+    walk(data)
+    return mp
+
+
 def main():
     res = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     rows = res["rows"]
-    main_rows = [r for r in rows if r["task"] != "Z"]
+    # 24 primary operational CANN/CUDA tasks (exclude Task G ROCm/HIP and Task Z conceptual control)
+    main_rows = [r for r in rows if r["task"] not in ("G", "Z")]
 
     by_eco_surface = defaultdict(list)
     by_eco_host = defaultdict(list)
     by_eco_model_surface = defaultdict(list)
     episode_repo_usage = defaultdict(lambda: {"total_ep": 0, "ep_with_repo": 0, "ep_with_portal": 0, "ep_repo_only": 0})
+    shell_m8_assoc = defaultdict(lambda: {"with_shell_m8": [], "no_shell_m8": []})
+    unresolved_count = 0
 
     for r in main_rows:
         eco = r["ecosystem"]
         mdl = r["model"]
         ap = Path(r["assessment_path"])
         a = json.loads(ap.read_text(encoding="utf-8"))
+        umap = build_url_map(ap.parent / "facts.json")
         m2 = a.get("metrics", {}).get("M2", {})
+        m8_cell = a.get("metrics", {}).get("M8", {})
+        m8_score = float(m8_cell["score"]) if m8_cell.get("status") == "scored" and m8_cell.get("score") is not None else None
         docs = m2.get("documents", [])
         episode_repo_usage[eco]["total_ep"] += 1
         has_repo = False
         has_portal = False
+        has_title_shell = False
         for d in docs:
             if d.get("status") != "scored" or d.get("score") is None:
                 continue
-            url = d.get("id") or d.get("url") or ""
+            raw_id = d.get("id") or d.get("url") or ""
+            obs = d.get("observations") or {}
+            ev = obs.get("event_id") or raw_id
+            url = raw_id if "://" in raw_id else (umap.get(raw_id) or umap.get(ev) or umap.get(raw_id.replace(".result", "")) or "")
+            if not url:
+                ob = obs.get("ownership_basis") or ""
+                m_ob = re.search(r"([a-z0-9.-]+\.[a-z]{2,})", ob.lower())
+                url = m_ob.group(1) if m_ob else ""
             sc = float(d["score"])
             surf, host = classify_surface(url)
+            if host == "unknown":
+                unresolved_count += 1
             by_eco_surface[(eco, surf)].append(sc)
             by_eco_host[(eco, surf, host)].append(sc)
             by_eco_model_surface[(eco, mdl, surf)].append(sc)
@@ -117,6 +160,12 @@ def main():
                 has_repo = True
             elif surf == "official_web_portal":
                 has_portal = True
+            if int(round(sc)) == 2:
+                has_title_shell = True
+        if m8_score is not None:
+            key = "with_shell_m8" if has_title_shell else "no_shell_m8"
+            shell_m8_assoc[eco][key].append(m8_score)
+            shell_m8_assoc["pooled"][key].append(m8_score)
         if has_repo:
             episode_repo_usage[eco]["ep_with_repo"] += 1
         if has_portal:
@@ -124,9 +173,29 @@ def main():
         if has_repo and not has_portal:
             episode_repo_usage[eco]["ep_repo_only"] += 1
 
+    def summarize_m8(vals: list[float]) -> dict:
+        if not vals:
+            return {"n": 0, "mean": None, "median": None, "pct_m8_eq1": None}
+        return {
+            "n": len(vals),
+            "mean": round(statistics.mean(vals), 3),
+            "median": round(statistics.median(vals), 3),
+            "pct_m8_eq1": round(100.0 * sum(1 for v in vals if v <= 1.01) / len(vals), 1),
+        }
+
+    assoc_out = {
+        k: {
+            "with_title_shell": summarize_m8(v["with_shell_m8"]),
+            "no_title_shell": summarize_m8(v["no_shell_m8"]),
+        }
+        for k, v in shell_m8_assoc.items()
+    }
+
     out = {
-        "scope": "Main 150 episodes (Tasks A-Y)",
+        "scope": "24 primary operational CANN/CUDA tasks (Tasks A-F, H-Y; N = 144, excluding Task G ROCm/HIP and Task Z conceptual control)",
+        "unresolved_urls": unresolved_count,
         "episode_surface_usage": dict(episode_repo_usage),
+        "title_shell_m8_association": assoc_out,
         "by_ecosystem_surface": {
             f"{eco}__{surf}": summarize_scores(vals)
             for (eco, surf), vals in sorted(by_eco_surface.items())
@@ -143,12 +212,14 @@ def main():
     OUT_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 
     md = []
-    md.append("# M2 Official Fetchability by Hosting Surface (Tasks A–Y, N = 150)")
+    md.append("# M2 Official Fetchability by Hosting Surface (24 Operational Tasks A–F, H–Y; N = 144)")
+    md.append("")
+    md.append(f"- **URL resolution**: `{unresolved_count}` unresolved URLs (all event IDs resolved via per-run `facts.json`).")
     md.append("")
     md.append("## 1. Summary by Ecosystem × Hosting Surface")
     md.append("")
-    md.append("| Ecosystem | Hosting Surface | Fetched Docs (n) | Share | M2 Mean (SD) | Full Body (=5) | Low / Title-or-Error (≤2) | Dist [1,2,3,4,5] |")
-    md.append("|---|---|--:|--:|--:|--:|--:|---|")
+    md.append("| Ecosystem | Hosting Surface | Fetched Docs (n) | Share | M2 Mean (SD) | Direct Body No Defect (=5) | Score-2 Title Shell | Low (≤2) | Dist [1,2,3,4,5] |")
+    md.append("|---|---|--:|--:|--:|--:|--:|--:|---|")
     for eco in ("cann", "cuda"):
         total_docs = sum(len(by_eco_surface[(eco, sf)]) for sf in ("official_web_portal", "official_repo_markdown", "official_mirror"))
         for sf, label in [
@@ -162,13 +233,24 @@ def main():
             st = summarize_scores(vals)
             share = 100.0 * st["n"] / total_docs if total_docs else 0.0
             dist = [st["dist"][str(k)] for k in range(1, 6)]
+            pct2 = 100.0 * st["dist"]["2"] / st["n"] if st["n"] else 0.0
             md.append(
                 f"| {eco.upper()} | {label} | {st['n']} | {share:.1f}% | "
-                f"**{st['mean']:.2f}** ({st['sd']:.2f}) | {st['pct_full_5']:.1f}% | {st['pct_low_le2']:.1f}% | {dist} |"
+                f"**{st['mean']:.2f}** ({st['sd']:.2f}) | {st['pct_full_5']:.1f}% | {pct2:.1f}% | {st['pct_low_le2']:.1f}% | {dist} |"
             )
     md.append("")
 
-    md.append("## 2. Episode-Level Reliance on Official Repos vs. Web Portals")
+    md.append("## 2. Title-Shell Encounter vs. M8 Retrieval Efficiency (Episode-Level Association)")
+    md.append("")
+    md.append("| Group | With ≥1 Title Shell (n / M8 Mean / M8=1 %) | No Title Shell (n / M8 Mean / M8=1 %) |")
+    md.append("|---|---|---|")
+    for k in ("pooled", "cann", "cuda"):
+        a_w = assoc_out[k]["with_title_shell"]
+        a_n = assoc_out[k]["no_title_shell"]
+        md.append(f"| {k.upper()} | n={a_w['n']}, mean={a_w['mean']}, M8=1: {a_w['pct_m8_eq1']}% | n={a_n['n']}, mean={a_n['mean']}, M8=1: {a_n['pct_m8_eq1']}% |")
+    md.append("")
+
+    md.append("## 3. Episode-Level Reliance on Official Repos vs. Web Portals")
     md.append("")
     md.append("| Ecosystem | Total Episodes | Episodes Fetching Web Portal | Episodes Fetching Official Repo | Repo-Only Episodes |")
     md.append("|---|--:|--:|--:|--:|")

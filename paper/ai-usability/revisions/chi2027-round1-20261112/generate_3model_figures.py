@@ -97,7 +97,7 @@ def plot_fig1_indicator_forest(analysis: dict):
         ("M9", "M9  Response version lock", "Response"),
         ("M10", "M10 Response actionability", "Response"),
     ]
-    ind_res = analysis["indicator_results_main150"]
+    ind_res = analysis["indicator_results_main144"]
 
     fig, ax = plt.subplots(figsize=(7.2, 4.7))
     n = len(ind_meta)
@@ -177,8 +177,9 @@ def plot_fig1_indicator_forest(analysis: dict):
 
     # Legend at bottom
     handles = [
-        plt.Line2D([0], [0], marker="o", color=C_CUDA, markersize=6, lw=2, label="Pooled Δ (95% CI excl. 0)"),
-        plt.Line2D([0], [0], marker="o", color=C_MUTED, markersize=5.2, lw=1.3, label="Pooled Δ (95% CI incl. 0)"),
+        plt.Line2D([0], [0], marker="o", color=C_CUDA, markersize=6, lw=2, label="CUDA higher (95% CI excl. 0)"),
+        plt.Line2D([0], [0], marker="o", color=C_CANN, markersize=6, lw=2, label="CANN higher (95% CI excl. 0)"),
+        plt.Line2D([0], [0], marker="o", color=C_MUTED, markersize=5.2, lw=1.3, label="95% CI spans 0"),
     ] + [
         plt.Line2D([0], [0], marker=st["marker"], color="none", markerfacecolor=st["color"], markersize=5, label=st["label"])
         for st in MODEL_STYLE.values()
@@ -187,7 +188,7 @@ def plot_fig1_indicator_forest(analysis: dict):
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.set_title("Individual Indicator Profiles Across Three Domestic Models (Tasks A–Y, N = 150)", pad=18, loc="left")
+    ax.set_title("Individual Indicator Profiles Across Three Domestic Models (24 Operational Tasks, N = 144)", pad=18, loc="left")
 
     fig.subplots_adjust(right=0.76)
     save_fig(fig, "fig1_indicator_forest")
@@ -206,14 +207,16 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
     cann_pct = [100.0 * cann_dist[str(s)] / cann_n for s in scores]
     cuda_pct = [100.0 * cuda_dist[str(s)] / cuda_n for s in scores]
 
-    # Compute M8 distribution on main 150 rows
-    main_rows = [r for r in results_raw["rows"] if r["task"] != "Z"]
-    m8_cann = Counter(int(round(r["metrics"]["M8"]["score"])) for r in main_rows if r["ecosystem"] == "cann")
-    m8_cuda = Counter(int(round(r["metrics"]["M8"]["score"])) for r in main_rows if r["ecosystem"] == "cuda")
-    m8_cann_pct = [100.0 * m8_cann[s] / 75.0 for s in scores]
-    m8_cuda_pct = [100.0 * m8_cuda[s] / 75.0 for s in scores]
+    # Compute M8 distribution on 24 primary operational tasks (N = 144: 72 CANN / 72 CUDA)
+    main_rows = [r for r in results_raw["rows"] if r["task"] not in ("G", "Z")]
+    m8_cann_vals = [int(round(r["metrics"]["M8"]["score"])) for r in main_rows if r["ecosystem"] == "cann"]
+    m8_cuda_vals = [int(round(r["metrics"]["M8"]["score"])) for r in main_rows if r["ecosystem"] == "cuda"]
+    m8_cann = Counter(m8_cann_vals)
+    m8_cuda = Counter(m8_cuda_vals)
+    m8_cann_pct = [100.0 * m8_cann[s] / len(m8_cann_vals) for s in scores]
+    m8_cuda_pct = [100.0 * m8_cuda[s] / len(m8_cuda_vals) for s in scores]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.3), gridspec_kw={"width_ratios": [1.15, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.35), gridspec_kw={"width_ratios": [1.15, 1.0]})
 
     x = np.arange(len(scores))
     w = 0.36
@@ -228,9 +231,9 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
             if h >= 1.5:
                 ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.1, f"{h:.1f}%", ha="center", va="bottom", fontsize=6.8, color=C_DARK)
 
-    # Highlight title-shell cliff at score 2 (cleanly positioned below legend & above 32.8% label)
+    ratio = cann_pct[1] / cuda_pct[1] if cuda_pct[1] > 0 else 0.0
     ax1.annotate(
-        "Title-shell cliff:\n32.8% vs. 1.9% (17×)",
+        f"Title-shell cliff:\n{cann_pct[1]:.1f}% vs. {cuda_pct[1]:.1f}% ({ratio:.1f}×)",
         xy=(1 - w / 2, cann_pct[1] + 4.2),
         xytext=(2.35, 45.5),
         fontsize=7.3,
@@ -243,7 +246,7 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
     )
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(["1\nError/\nBlocked", "2\nTitle\nShell", "3\nUsable\nExcerpt", "4\nPartial\nBody", "5\nFull\nBody"], fontsize=7.4)
+    ax1.set_xticklabels(["1\nError/\nBlocked", "2\nTitle\nShell", "3\nExcerpt/\nSummary", "4\nBody w/\nDefect", "5\nDirect Body\n(No Defect)"], fontsize=7.2)
     ax1.set_ylabel("Share of Official Web-Portal Fetches (%)")
     ax1.set_ylim(0, 68)
     ax1.grid(axis="y", color=C_GRID, linewidth=0.6, zorder=0)
@@ -253,8 +256,8 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
     ax1.legend(loc="upper left", fontsize=7.2, framealpha=0.95)
 
     # Panel B: M8 Retrieval Efficiency
-    b3 = ax2.bar(x - w / 2, m8_cann_pct, width=w, color=C_CANN, label="CANN (n=75, μ=1.29)", edgecolor="white", linewidth=0.5, zorder=3)
-    b4 = ax2.bar(x + w / 2, m8_cuda_pct, width=w, color=C_CUDA, label="CUDA (n=75, μ=1.85)", edgecolor="white", linewidth=0.5, zorder=3)
+    b3 = ax2.bar(x - w / 2, m8_cann_pct, width=w, color=C_CANN, label=f"CANN (n={len(m8_cann_vals)}, μ={np.mean(m8_cann_vals):.2f})", edgecolor="white", linewidth=0.5, zorder=3)
+    b4 = ax2.bar(x + w / 2, m8_cuda_pct, width=w, color=C_CUDA, label=f"CUDA (n={len(m8_cuda_vals)}, μ={np.mean(m8_cuda_vals):.2f})", edgecolor="white", linewidth=0.5, zorder=3)
 
     for bars in (b3, b4):
         for bar in bars:
@@ -263,7 +266,7 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
                 ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.4, f"{h:.0f}%", ha="center", va="bottom", fontsize=6.8, color=C_DARK)
 
     ax2.annotate(
-        "Repeated retries:\n79% of CANN runs hit\nhighest cost (M8 = 1)",
+        f"High dispatch load:\n{m8_cann_pct[0]:.0f}% of CANN runs hit\nhighest cost (M8 = 1)",
         xy=(0 - w / 2 + 0.16, m8_cann_pct[0] - 4.0),
         xytext=(2.55, 53),
         fontsize=7.3,
@@ -281,7 +284,7 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
     ax2.grid(axis="y", color=C_GRID, linewidth=0.6, zorder=0)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.set_title("(B) Downstream Retrieval Efficiency (M8)", loc="left", pad=8)
+    ax2.set_title("(B) Retrieval Efficiency Distribution (M8)", loc="left", pad=8)
     ax2.legend(loc="upper right", fontsize=7.2, framealpha=0.95)
 
     fig.tight_layout(w_pad=1.6)
@@ -290,14 +293,18 @@ def plot_fig2_m2_bimodal_m8_cost(m2_surf: dict, results_raw: dict):
 
 def plot_fig3_m11_models_sensitivity(analysis: dict):
     """Fig 3: (A) Per-Model Paired M11_ext + (B) 8-Variant Composite Sensitivity Forest Plot."""
-    sens = analysis["sensitivity_results_main150"]
+    sens = analysis["sensitivity_results_main144"]
     prim = sens["primary_m11_ext"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.55), gridspec_kw={"width_ratios": [1.0, 1.25]})
 
     # Panel A: Per-Model Paired M11_ext
     mdls = ["deepseek-v4.1-flash", "glm-5.3", "kimi-k3-2"]
-    mlbls = ["DeepSeek-\nV4.1-Flash\n(n=20)", "GLM-5.3\n\n(n=13)", "Kimi-K3.2\n\n(n=17)"]
+    mlbls = [
+        f"DeepSeek-\nV4.1-Flash\n(n={prim['per_model']['deepseek-v4.1-flash']['paired']['n_pairs']})",
+        f"GLM-5.3\n\n(n={prim['per_model']['glm-5.3']['paired']['n_pairs']})",
+        f"Kimi-K3.2\n\n(n={prim['per_model']['kimi-k3-2']['paired']['n_pairs']})",
+    ]
     cann_m = [prim["per_model"][m]["paired"]["cann_mean"] for m in mdls]
     cuda_m = [prim["per_model"][m]["paired"]["cuda_mean"] for m in mdls]
     diffs = [prim["per_model"][m]["paired"]["diff_mean"] for m in mdls]
@@ -328,17 +335,18 @@ def plot_fig3_m11_models_sensitivity(analysis: dict):
     ax1.set_xticks(x)
     ax1.set_xticklabels(mlbls, fontsize=7.6)
     ax1.set_ylabel("Primary External Composite  M11_ext (0–100)")
-    ax1.set_ylim(0, 82)
+    ax1.set_ylim(0, 84)
     ax1.grid(axis="y", color=C_GRID, linewidth=0.6, zorder=0)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.set_title("(A) Model–Ecosystem Interaction (M11_ext)", loc="left", pad=8)
+    ax1.set_title("(A) Cross-Model Variation on M11_ext", loc="left", pad=8)
     ax1.legend(loc="lower right", fontsize=7.5)
 
     # Panel B: 8-Variant Sensitivity Forest Plot
+    obs_n = sens["m11_ext_obs_sec0"]["episode_paired"]["n_pairs"]
     variants = [
         ("primary_m11_ext", "Primary M11_ext (no M7, M1→0)"),
-        ("m11_ext_obs_sec0", "Observed-support (SEC=0, n=60)"),
+        ("m11_ext_obs_sec0", f"Observed-support (SEC=0, n={obs_n})"),
         ("equal_weight_additive", "Equal-weight additive (0–100)"),
         ("uniform_01_m11_ext", "Uniform (s−1)/4 scaling"),
         ("coeff_half_a15_b05", "Half penalties (a=0.15, b=0.05)"),
@@ -380,30 +388,35 @@ def plot_fig3_m11_models_sensitivity(analysis: dict):
 
 
 def plot_fig4_task_dumbbell(analysis: dict, tasks_raw: list[dict]):
-    """Fig 4: 26-Task Diagnostic Dumbbell Plot (M11_ext, CANN vs CUDA, sorted by Δ)."""
+    """Fig 4: 26-Task Diagnostic Dumbbell Plot (strict model-matched pairs on M11_ext)."""
     tname = {t["task_id"]: t["name_en"] for t in tasks_raw}
     rows = analysis["task_table_all26"]
 
-    main_rows = [r for r in rows if r["task"] != "Z"]
+    main_rows = [r for r in rows if r["task"] not in ("G", "Z")]
+    g_row = [r for r in rows if r["task"] == "G"][0]
     z_row = [r for r in rows if r["task"] == "Z"][0]
 
-    # Sort main rows by diff descending; put task A (missing CANN M11_ext) right above Z
+    # Sort main 24 operational tasks by strict model-matched diff descending; unpaired (A, C) right above divider
     scored_main = [r for r in main_rows if r["diff_m11_ext"] is not None]
     unpaired_main = [r for r in main_rows if r["diff_m11_ext"] is None]
     scored_main.sort(key=lambda r: r["diff_m11_ext"], reverse=True)
-    ordered = scored_main + unpaired_main + [z_row]
+    ordered = scored_main + unpaired_main + [g_row, z_row]
 
-    fig, ax = plt.subplots(figsize=(7.2, 6.8))
+    fig, ax = plt.subplots(figsize=(7.3, 7.0))
     n = len(ordered)
-    # Give a small extra gap before Z
     ys = []
     for i, r in enumerate(ordered):
-        y = (n - 1 - i) if r["task"] != "Z" else -0.35
+        if r["task"] == "G":
+            y = 0.2
+        elif r["task"] == "Z":
+            y = -0.8
+        else:
+            y = (n - 1 - i) + 0.35
         ys.append(y)
 
-    # Dashed divider above Z
-    ax.axhline(0.35, color="#94A3B8", linestyle="--", linewidth=0.9, zorder=1)
-    ax.text(30.5, 0.48, "Conceptual control (excluded from 25-task primary summary)", fontsize=7.1, color=C_MUTED, style="italic")
+    # Dashed divider above G & Z
+    ax.axhline(1.25, color="#94A3B8", linestyle="--", linewidth=0.9, zorder=1)
+    ax.text(30.5, 1.38, "Separate non-primary tasks: G (ROCm/HIP migration) & Z (conceptual control)", fontsize=7.0, color=C_MUTED, style="italic")
 
     ax.grid(axis="x", color=C_GRID, linewidth=0.6, zorder=0)
 
@@ -415,12 +428,14 @@ def plot_fig4_task_dumbbell(analysis: dict, tasks_raw: list[dict]):
         "L": "Operator numerical-accuracy diagnosis",
         "U": "Memory-access & occupancy tuning",
         "J": "Installation & environment variables",
+        "G": "Porting CUDA/PyTorch to CANN / ROCm",
     }
     ylabels = []
     for y, r in zip(ys, ordered):
         t = r["task"]
         short_name = SHORT_LABELS.get(t, tname.get(t, ""))
-        ylabels.append(f"{t}  {short_name}")
+        pn = r["paired_n"]
+        ylabels.append(f"{t}  {short_name} (n={pn})")
 
         cm = r["cann_m11_ext"]
         um = r["cuda_m11_ext"]
@@ -429,9 +444,7 @@ def plot_fig4_task_dumbbell(analysis: dict, tasks_raw: list[dict]):
         if cm is not None and um is not None:
             seg_col = C_CUDA_LIGHT if diff >= 0 else C_CANN_LIGHT
             ax.plot([cm, um], [y, y], color=seg_col, linewidth=2.6, zorder=2, solid_capstyle="round")
-        if cm is not None:
             ax.plot(cm, y, marker="o", markersize=5.8, color=C_CANN, markeredgecolor="white", markeredgewidth=0.6, zorder=4)
-        if um is not None:
             ax.plot(um, y, marker="o", markersize=5.8, color=C_CUDA, markeredgecolor="white", markeredgewidth=0.6, zorder=4)
 
         if diff is not None:
@@ -441,15 +454,15 @@ def plot_fig4_task_dumbbell(analysis: dict, tasks_raw: list[dict]):
             ax.text(85.2, y, "  —*", va="center", ha="left", fontsize=7.4, color=C_MUTED)
 
     ax.set_yticks(ys)
-    ax.set_yticklabels(ylabels, fontsize=7.6)
+    ax.set_yticklabels(ylabels, fontsize=7.4)
     ax.set_xlim(28, 84)
-    ax.set_ylim(-1.0, n - 0.3)
-    ax.set_xlabel("Task-Mean External Availability Index  M11_ext  (0–100, averaged across scored models)")
-    ax.text(85.2, n - 0.15, "Δ (CUDA−CANN)", ha="left", va="bottom", fontsize=7.4, fontweight="bold", color=C_DARK)
+    ax.set_ylim(-1.4, n + 0.1)
+    ax.set_xlabel("Model-Matched Task-Mean External Availability Index  M11_ext  (0–100)")
+    ax.text(85.2, n + 0.2, "Δ (CUDA−CANN)", ha="left", va="bottom", fontsize=7.4, fontweight="bold", color=C_DARK)
 
     handles = [
-        plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=C_CANN, markersize=6.2, label="CANN mean M11_ext"),
-        plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=C_CUDA, markersize=6.2, label="CUDA mean M11_ext"),
+        plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=C_CANN, markersize=6.2, label="CANN matched mean"),
+        plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=C_CUDA, markersize=6.2, label="CUDA matched mean"),
         plt.Line2D([0], [0], color=C_CUDA_LIGHT, lw=2.6, label="CUDA higher"),
         plt.Line2D([0], [0], color=C_CANN_LIGHT, lw=2.6, label="CANN higher"),
     ]
@@ -457,7 +470,7 @@ def plot_fig4_task_dumbbell(analysis: dict, tasks_raw: list[dict]):
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.set_title("Task-Level External Availability Diagnostic Profile (Tasks A–Y + Conceptual Control Z)", loc="left", pad=24)
+    ax.set_title("Task-Level External Availability (24 Operational Tasks + Separate G & Z)", loc="left", pad=24)
 
     fig.subplots_adjust(right=0.86)
     save_fig(fig, "fig4_task_dumbbell")

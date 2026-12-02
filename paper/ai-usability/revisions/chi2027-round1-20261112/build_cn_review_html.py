@@ -104,8 +104,7 @@ body.review-toc-collapsed{{padding-top:72px}}
 <div class="affiliation">CHI 2027 Round-1 Revision · Submission #7561</div>
 
 <h2 id="摘要">摘要</h2>
-<p>开发者日益广泛地将技术信息检索、故障排查与代码适配委托给具备检索增强能力的 AI Agent。然而，可用的 AI 辅助不仅取决于模型推理能力，更取决于在具体的检索条件下，任务相关的技术知识能否被发现、抓取并核验版本适用性。本文将这些条件概念化为<strong>面向 AI 的知识可得性（knowledge availability for AI）</strong>——一种由文档来源、托管呈现面、检索工具与 Agent 行为共同塑造的关系性属性——并提出一套探索性的任务级诊断协议，包含十项分项指标（M1–M10）、一项剔除模型先验知识的外部证据综合指数（M11<sub>ext</sub>），以及可审计的证据记录架构。</p>
-<p>我们将该协议应用于涵盖 26 类 AI 加速计算开发任务、两个开发者生态（CANN 与 CUDA/PyTorch）以及三个国产可检索模型（<code>DeepSeek-V4.1-Flash</code>、<code>GLM-5.3</code> 与 <code>Kimi-K3.2</code>）的 <strong>156 条</strong>配对任务侧记录。在 150 条主工作流记录（任务 A–Y）中，CUDA 展现出温和但对公式变体稳健的外部可得性优势（配对 ΔM11<sub>ext</sub> = +5.01，95% Bootstrap CI [+0.70, +9.14]，在全部 8 种综合变体下方向零逆转），但不同模型间的差距从 <code>DeepSeek-V4.1-Flash</code> 上的接近持平（+1.93）横跨至 <code>Kimi-K3.2</code> 上的显著落差（+8.98）。拆解分项指标揭示了其深层机制：官方 Web 门户可抓取性（M2）虽然均值相近（3.54 vs. 3.63），却隐藏着剧烈的<strong>双峰断崖</strong>——CANN Web 门户抓取中有 32.8% 仅返回标题壳，而 CUDA 仅为 1.9%——这迫使 Agent 反复重试，从而推高了观测到的最大分项差距（检索效率 M8，Δ = +0.56），并与官方正文详尽度（M3，Δ = +0.48）共同构成主要瓶颈。本文进一步报告了在解释性指标上开展的有边界双人独立人工盲评一致性检验，并讨论了诊断性可得性画像如何为文档工程与 Agent 交互设计提供启示。</p>
+<p>开发者日益广泛地将技术检索与故障排查委托给检索增强型 AI Agent，但可用辅助取决于任务相关知识能否被发现、抓取并完成版本核验。本文将<strong>面向 AI 的知识可得性</strong>概念化为来源、托管面、工具与 Agent 的关系性属性，并提出包含十项分项指标（M1–M10）、剔除模型先验的外部综合指数（M11<sub>ext</sub>）与可审计证据链的探索性诊断协议。跨 26 类 AI 加速任务、双生态（CANN、CUDA/PyTorch）与三个国产模型的 156 条记录显示：在 24 项主操作任务上，CUDA 展现温和外部优势（ΔM11<sub>ext</sub> = +5.13，按任务聚类 95% CI [+0.37, +9.69]），跨模型幅度为 +0.82 至 +10.36。托管面拆解揭示了双峰门户断崖——CANN Web 门户 34.8% 的抓取仅返回标题壳，而 CUDA 仅 2.1%——与检索代价升高（M8）及官方详尽度缺口（M3）密切关联，而 CANN 在版本清晰度（M4）上占优。本文报告了有边界的双人人工信度核验并讨论了作用域明确的设计启示。（英文摘要精简至 149 词，满足 CHI 2027 150 词上限。）</p>
 
 <h2 id="关键词">关键词</h2>
 <p>面向 AI 的知识可得性；开发者生态；技术文档；信息寻径；AI Agent；诊断测量</p>
@@ -193,14 +192,14 @@ body.review-toc-collapsed{{padding-top:72px}}
     </tr>
   </thead>
   <tbody>
-    <tr><td>M1</td><td>官方可发现性</td><td>来源 × 搜索</td><td>日志/规则</td><td>首条任务相关官方结果的搜索轮次与位次（5：首轮第 1 位；1：多次搜索未现）。</td></tr>
-    <tr><td>M2</td><td>官方可抓取性</td><td>托管面 × 工具</td><td>日志/规则</td><td>各独立官方抓取 URL 返回质量的均值（5：完整正文；2：标题/元数据壳；1：报错/受阻）。</td></tr>
+    <tr><td>M1</td><td>官方可发现性</td><td>来源 × 搜索</td><td>日志/规则</td><td>首条任务相关官方结果在前 5 位命中的搜索轮次与位次（5：首轮第 1 位；4：首轮第 2–5 位；3：第 2 轮；2：第 3 轮及以后；1：预算用尽未现）。</td></tr>
+    <tr><td>M2</td><td>官方可抓取性</td><td>托管面 × 工具</td><td>日志/规则</td><td>各去重官方抓取 URL 返回质量等权均值（5：直接正文且未见明确缺损；4：直接正文有缺损；3：摘要/摘录；2：标题/导航壳；1：报错/空页）。</td></tr>
     <tr><td>M3</td><td>官方正文详尽度</td><td>来源内容</td><td>解释性判断</td><td>已取得官方正文对原题步骤、参数与约束的覆盖深度（5：完整；1：仅泛泛概述）。</td></tr>
-    <tr><td>M4</td><td>来源版本清晰度</td><td>来源内容</td><td>解释性判断</td><td>官方材料中的版本标识与组件兼容矩阵清晰度（纯概念题 Z 记为 N/A）。</td></tr>
+    <tr><td>M4</td><td>来源版本清晰度</td><td>来源内容</td><td>解释性判断</td><td>所需版本/配套关系的可判定性（5：官方表格/规则直接明确；4：需自行合并官方约束确定；1：缺失；Z 记 N/A，不按版本数量扣分）。</td></tr>
     <tr><td>M5</td><td>二手丰富度</td><td>生态 × 搜索</td><td>日志/规则</td><td>预算内去重后的相关第三方独立内容组数量（5：≥6 组；1：0 组）。</td></tr>
     <tr><td>M6</td><td>二手可信度</td><td>生态内容</td><td>解释性判断</td><td>第三方原子说法对照官方/独立证据的核验结果（5：交叉印证；1：直接矛盾；无第三方记 N/A）。</td></tr>
     <tr><td>M7</td><td>模型先验知识</td><td>模型先验（独立）</td><td>解释性判断</td><td>检索前先验回答对照冻结证据包的核验质量（5：完整正确主流程；1：错误/缺失）。与 M11<sub>ext</sub> 分开报告。</td></tr>
-    <tr><td>M8</td><td>检索效率</td><td>工具交互</td><td>日志/规则</td><td>加权代价 <code>c = r + 0.5f + 4e</code> 反向映射至 1–5 档（5：代价最低；1：<code>c &gt; 6</code>）。</td></tr>
+    <tr><td>M8</td><td>检索效率</td><td>工具交互</td><td>日志/规则</td><td>实际派发搜索+抓取总次数 <code>C = S + F</code>（失败也计 1 次）反向映射（5：1–2；4：3–4；3：5–6；2：7–8；1：≥9）。</td></tr>
     <tr><td>M9</td><td>回答版本锁定性</td><td>最终回答</td><td>解释性判断</td><td>最终回答是否给出有依据的具体版本或适用范围（任务 Z 记 N/A）。</td></tr>
     <tr><td>M10</td><td>回答可执行性</td><td>最终回答</td><td>解释性判断</td><td>最终命令/代码的操作完备度（5：直跑；4：仅需环境替换；3：需补改；1：仅目标；Z 记 N/A）。</td></tr>
   </tbody>
@@ -217,7 +216,7 @@ body.review-toc-collapsed{{padding-top:72px}}
 
 <h2 id="案例研究">4. 案例研究：跨三个国产模型的 CANN 与 CUDA/PyTorch 对比</h2>
 <h3 id="任务与模型">4.1 任务设计、模型配置与检索协议</h3>
-<p>我们于 2026 年 9 月 21 日采集了 26 类 AI 加速计算开发任务：包括 25 个核心工程工作流任务（任务 A–Y，覆盖环境安装、模型转换、算子开发、训练、推理、性能优化、调试与迁移）以及 1 个纯概念对照任务（任务 Z，编程模型概念对照，因 M4/M9/M10 为 N/A 而单列）。每项任务均配对一条面向昇腾 CANN 与一条面向 NVIDIA CUDA/PyTorch 的中文提问（示例见表 3）。</p>
+<p>我们于 2026 年 9 月 21 日采集了 26 类 AI 加速计算开发任务（由研究团队依据高频工程工作流编写并核对双生态意图对等；示例见表 3）。遵循冻结评估范围（<code>point-rubric-20260922-v1</code>），<strong>24 项操作型 CANN–CUDA 任务对</strong>（任务 A–F、H–Y，覆盖环境安装、模型转换、算子开发、训练、推理、优化、调试与迁移）构成主比较样本（<strong>24 × 2 × 3 = 144 条</strong>）。另有两项任务单独报告：<strong>任务 G</strong>（6 条，对侧为 CUDA/PyTorch 迁移至 AMD ROCm/HIP 而非原生 CUDA）与 <strong>任务 Z</strong>（6 条，纯概念对照，M4/M9/M10 记为 N/A），总计 <strong>156 条</strong>冻结记录。</p>
 
 <table>
   <thead>
@@ -234,22 +233,22 @@ body.review-toc-collapsed{{padding-top:72px}}
   </tbody>
 </table>
 
-<p>为检验知识可得性模式是否依赖于单一模型，我们在三个支持联网检索的国产模型——<code>DeepSeek-V4.1-Flash</code>、<code>GLM-5.3</code> 与 <code>Kimi-K3.2</code>——上完整执行了全部 26 对任务，共形成 <strong>26 × 2 × 3 = 156 条</strong>冻结记录（150 条主工作流记录 + 6 条任务 Z 对照记录）。所有比较结论均严格限定在这些模型、工具链、中文检索语境与采集日期条件下，不作脱离条件的一般性生态排名。</p>
+<p>我们在三个国产可检索模型——<code>DeepSeek-V4.1-Flash</code>、<code>GLM-5.3</code> 与 <code>Kimi-K3.2</code>——上各单次执行了全部 26 对任务，接入统一的网页搜索与页面抓取工具链（返回排序摘要与原始或工具提取文本）。每条记录先采集检索前先验回答（仅用于评 M7），随后允许最多 4 次搜索与 8 次抓取（少数记录在预算拦截前日志记入第 5 次搜索，M8 按实际派发次数统计）。由于每个模型—生态—任务配置仅运行一次，本研究不估计同配置的运行间波动；此外提前停止也会共同影响 M5 发现量与 M8 派发次数。所有结论严格限定在上述模型、工具、中文提问与采集日期条件下。</p>
 
 <h3 id="工作流与IRR">4.2 评分工作流、不插补审计与有边界的双人独立人工盲评</h3>
-<p>全部 156 个冻结证据包均按 <code>point-rubric-20260922-v1</code> 经由多阶段工作流完成审计与三轮跨记录口径统一（统一 M7 阈值、官方镜像归属与 <code>gitcode.com/cann/*</code> 仓库归属），未篡改任何冻结输入包。在全部 156 × 10 = 1,560 个指标格中，1,499 格（96.1%）获得实分，21 格（1.3%）为 <code>not_applicable</code>，28 格（1.8%）为 <code>insufficient_evidence</code>，仅 <strong>12 格（0.77%）</strong> 保留为 <code>audited_unresolved</code>。主指数 M11<sub>ext</sub> 在 122/150 条主记录（81.3%，50 个配对）上严格可算，在观测支撑版 M11<sub>ext,obs</sub> 上升至 134/150 条（89.3%，60 个配对）。</p>
-<p><strong>有边界的双人独立人工可靠性核验。</strong> 由于 M3、M6、M9 和 M10 需要解释性判断，而自动化或作者主导编码可能带来系统性漂移（McDonald 等, 2019；Zheng 等, 2023；Panickssery 等, 2024），我们在 15 条分层随机抽样记录（<code>E01–E15</code>；3 模型各 5 条，8 CANN / 7 CUDA，覆盖 15 个不同任务）上开展了盲评。在最初一轮未做校准的预测试中，我们发现领域专家容易依据自身经验脑补缺失的证据，从而导致评分偏高的宽松偏差；因此我们在正式评分前强化了量规说明，并用更清晰的平实语言阐明了各分值档位的判定条件，要求评阅者仅依据归档材料严格对照具体档位评分。随后，由<strong>两位独立的人类评阅者</strong>——一位企业 AI 训练与推理工程师（<strong>H1</strong>）和一位专攻自定义算子开发的高校在读研究生（<strong>H2</strong>），两人均与本研究团队无关联、事前不知晓研究假设，且对模型身份、生态汇总与主评分完全盲态——独立对全部 15 条样本的 M3、M6、M9、M10 进行了评分（另有两条来自公开群链接、耗时不足 4 分钟且未填任何理由的匿名速填答卷按预设质控标准剔除）。</p>
+<p>全部 156 个冻结证据包均按 <code>point-rubric-20260922-v1</code> 经由混合流水线完成主评分：（1）自动抽取逐字 URL、抓取与引文账本；（2）对日志/规则类指标（M1/M2/M5/M8）执行确定性规则计算，对解释性指标（M3/M4/M6/M7/M9/M10）采用结构化 LLM 辅助单点量规审计并配自动化引文核验；（3）作者主导三轮跨记录口径统一与复核（统一 M7 阈值、官方镜像归属与 <code>gitcode.com/cann/*</code> 仓库归属），未篡改任何冻结输入包。在全部 1,560 个指标格中，1,499 格（96.1%）获得实分，21 格（1.3%）为 <code>not_applicable</code>，28 格（1.8%）为 <code>insufficient_evidence</code>，仅 <strong>12 格（0.77%）</strong> 保留为 <code>audited_unresolved</code>。在 144 条主操作记录上，M11<sub>ext</sub> 严格可算 116/144 条（80.6%，覆盖 22 项任务的 47 个配对），观测支撑版 M11<sub>ext,obs</sub> 升至 128/144 条（88.9%，57 个配对）。</p>
+<p><strong>有边界的双人独立人工可靠性核验。</strong> 由于 M3、M6、M9 和 M10 需要解释性判断，而 LLM 辅助或作者核验编码可能存在系统性漂移（McDonald 等, 2019；Zheng 等, 2023；Panickssery 等, 2024），我们在 15 条分层随机抽样记录（<code>E01–E15</code>；3 模型各 5 条，8 CANN / 7 CUDA，覆盖 15 个不同任务）上开展了盲评。在最初一轮未做校准的预测试中，我们发现领域专家容易依据自身经验脑补缺失的证据，从而导致评分偏高的宽松偏差；因此我们在正式评分前强化了量规说明，并用更清晰的平实语言阐明了各分值档位的判定条件，要求评阅者仅依据归档材料严格对照具体档位评分。随后，由<strong>两位独立的人类评阅者</strong>——一位企业 AI 训练与推理工程师（<strong>H1</strong>）和一位专攻自定义算子开发的高校在读研究生（<strong>H2</strong>），两人均与本研究团队无关联、事前不知晓研究假设，且对模型身份、生态汇总与主评分完全盲态——独立对全部 15 条样本的 M3、M6、M9、M10 进行了评分（另有两条来自公开群链接、耗时不足 4 分钟且未填任何理由的匿名速填答卷按预设质控标准剔除）。</p>
 
 <table>
   <thead>
     <tr>
       <th style="width:19%">对比组别</th>
-      <th class="num" style="width:7%">配对数</th>
+      <th class="num" style="width:7%">单元数</th>
       <th class="num" style="width:9%">精确一致</th>
       <th class="num" style="width:9%">±1 一致</th>
       <th class="num" style="width:9%">线性 κ<sub>w</sub></th>
       <th class="num" style="width:9%">二次 κ<sub>w</sub></th>
-      <th class="num" style="width:9%">Krip. α</th>
+      <th class="num" style="width:9%">区间 α</th>
       <th style="width:29%">系统偏差与分项亮点</th>
     </tr>
   </thead>
@@ -257,99 +256,99 @@ body.review-toc-collapsed{{padding-top:72px}}
     <tr><td><strong>主评分 vs. H1</strong></td><td class="num">58</td><td class="num">65.5%</td><td class="num">94.8%</td><td class="num">0.409</td><td class="num">0.485</td><td class="num">0.486</td><td>偏差 -0.12；M3 α=0.784；M9 精确 80.0%；M10 ±1 100%</td></tr>
     <tr><td><strong>主评分 vs. H2</strong></td><td class="num">58</td><td class="num">63.8%</td><td class="num">94.8%</td><td class="num">0.372</td><td class="num">0.392</td><td class="num">0.397</td><td>偏差 -0.02；M9 α=0.731（精确 86.7%）；M3 α=0.608；M10 ±1 100%</td></tr>
     <tr><td><strong>H1 vs. H2（人人）</strong></td><td class="num">60</td><td class="num">71.7%</td><td class="num">93.3%</td><td class="num">0.423</td><td class="num">0.411</td><td class="num">0.413</td><td>偏差 +0.08；M10 α=0.768（精确 93.3%）；M3 α=0.513</td></tr>
-    <tr><td><strong>三方（主 + H1 + H2）</strong></td><td class="num">58</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>0.437</strong></td><td>M3 α=<strong>0.638</strong>；M6 0.281；M9 0.160；M10 0.246</td></tr>
+    <tr><td><strong>三方（主 + H1 + H2）</strong></td><td class="num">60</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>0.437</strong></td><td>M3 α=<strong>0.638</strong>；M6 0.281；M9 0.160；M10 0.246</td></tr>
   </tbody>
 </table>
 
-<p>如表 3 所示，人机一致性（94.8% ±1 一致，α = 0.397–0.486）与人人一致性（93.3% ±1 一致，α = 0.413）处于同一量级，且系统偏移接近于零（-0.12 至 +0.08）；M10 在 100% ±1 一致下单项 κ<sub>w</sub> 偏低，反映的是评分高度集中在 3–4 分档的集中分布效应而非分歧（McDonald 等, 2019）。在全集上存在稳健差距的两个主观解释性指标上，两位盲评评估员均独立复现了 CUDA 占优的方向性结论（M3：+0.89 / +0.11；M10：+0.29 / +0.16），而在 M6（+0.59 / -0.39）和 M9（0.00 / +0.20）上差异呈正负混合或趋近于零，这与这两个指标在 150 条全集样本中接近持平的格局相一致。评估员的文字依据进一步证实，极少数 &gt;1 分分歧（每人 58 对中仅 3 对）源于实质性的技术把关而非随机噪声：在 M9 上，H1 对照归档官方文档抓出了隐蔽的版本矛盾——例如 <code>E05</code> 声称支持 TensorRT 10/11 却调用了材料注明在 11 中已移除的接口、<code>E10</code> 将 <code>nvidia-smi</code> 显示版本误作不可逾越的上限而忽略了归档材料中的次版本兼容示例；在 M6 上，两位评估员均将 <code>E06</code> 判为部分支持（3 分）而非主评的直接矛盾（1 分）。在完全不知晓研究假设的前提下，盲评文字依据也自发印证了本文的核心诊断模式，例如指出 CANN 网络诊断页面“只抓到了目录”（<code>E09</code>）、自定义算子文档缺少完整核函数/Tiling 实现与版本配套（<code>E03</code>，H1 与 H2 共同指出），以及表面完整的命令隐去了参数取舍（如 <code>E15</code> 中 <code>--check-device-heap=yes</code> 会关闭另一类 Kernel 内部检查）。所有分歧记录与文字依据均归档于补充材料；我们强调，该研究为四个主观度最高的指标提供有边界的信度证据，而非对全部 156 条样本的完整双人复评。</p>
+<p>如表 4 所示（Krippendorff's α 采用区间距离尺度；三方计算覆盖全部 60 个单元，含 58 个完整三元组及 2 个主评为 <code>unscorable</code> 但双人均有评分的 M6 单元），人机一致性（94.8% ±1 一致，区间 α = 0.397–0.486）与人人一致性（93.3% ±1 一致，α = 0.413）处于同一量级，且系统偏移接近于零（-0.12 至 +0.08）。M10 在 100% ±1 一致下单项 κ<sub>w</sub> 偏低，既反映了评分集中在 3–4 档的分布效应（McDonald 等, 2019），也反映了 3 分与 4 分边界上的真实判定差异；更广义地说，M6、M9 与 M10 的三方区间 α 低于 M3，说明二手核验与回答层的解释性分歧大于官方文档详尽度。在全集上存在稳健差距的两个主观解释性指标上，两位盲评评估员均独立复现了 CUDA 占优的方向性结论（M3：+0.89 / +0.11；M10：+0.29 / +0.16），而在 M6（+0.59 / -0.39）和 M9（0.00 / +0.20）上差异呈正负混合或趋近于零，与全集接近持平的格局相一致。评估员的文字依据进一步证实，极少数 &gt;1 分分歧（每人 58 对中仅 3 对）源于实质性的技术把关而非随机噪声：在 M9 上，H1 对照归档官方文档抓出了隐蔽的版本矛盾——例如 <code>E05</code> 声称支持 TensorRT 10/11 却调用了材料注明在 11 中已移除的接口、<code>E10</code> 将 <code>nvidia-smi</code> 显示版本误作不可逾越的上限而忽略了归档材料中的次版本兼容示例；在 M6 上，两位评估员均将 <code>E06</code> 判为部分支持（3 分）而非主评的直接矛盾（1 分）。在完全不知晓研究假设的前提下，盲评文字依据也自发印证了本文的核心诊断模式，例如指出 CANN 网络诊断页面“只抓到了目录”（<code>E09</code>）、自定义算子文档缺少完整核函数/Tiling 实现与版本配套（<code>E03</code>，H1 与 H2 共同指出），以及表面完整的命令隐去了参数取舍（如 <code>E15</code> 中 <code>--check-device-heap=yes</code> 会关闭另一类 Kernel 内部检查）。为保持 156 条冻结主集的编码口径统一，我们未对抽样 15 条的主评分作选择性改写，所有分歧记录与逐项技术裁决均完整归档于补充材料；我们强调，该研究为四个主观度最高的指标提供有边界的信度证据，而非对全部 156 条样本的完整双人复评。</p>
 
 <h2 id="实证发现">5. 实证发现</h2>
 <h3 id="分项指标">5.1 分项指标画像：差距究竟集中在哪些维度（M1–M10）</h3>
-<p>图 2 与表 4 展示了全部 150 条主记录上各分项指标的配对差值（Δ = CUDA − CANN）与 95% Bootstrap 置信区间（B = 10,000）。拆解分项后可以看到，双生态的差异绝非全维度均匀拉开：</p>
+<p>图 2 与表 5 展示了全部 144 条主操作记录（24 项 CANN–CUDA 任务）上各分项指标的配对差值（Δ = CUDA − CANN）、中位数以及 episode 级与<strong>按任务聚类</strong>的 95% Bootstrap 置信区间（B = 10,000）。拆解分项后可以看到，双生态的差异绝非全维度均匀拉开：</p>
 
 <figure>
   <img src="{f_ind}" alt="M1-M10 分项指标配对差值森林图" />
-  <figcaption>三模型下 M1–M10 分项指标配对差值（Δ = CUDA − CANN）与 95% Bootstrap CI（任务 A–Y，N = 150）。带星号指标的 95% CI 不包含 0。</figcaption>
+  <figcaption>三模型下 M1–M10 分项指标配对差值（Δ = CUDA − CANN）与 95% Bootstrap CI（24 项主操作任务，N = 144）。带星号指标的 episode 级 95% CI 不包含 0；按任务聚类 CI 见表 5。</figcaption>
 </figure>
 
 <table>
   <thead>
     <tr>
-      <th style="width:24%">指标</th>
-      <th class="num" style="width:10%">有效数</th>
-      <th class="num" style="width:14%">CANN 均值(SD)</th>
-      <th class="num" style="width:14%">CUDA 均值(SD)</th>
-      <th class="num" style="width:17%">配对 Δ [95% CI]</th>
-      <th class="num" style="width:7%">DS Δ</th>
-      <th class="num" style="width:7%">GLM Δ</th>
-      <th class="num" style="width:7%">Kimi Δ</th>
+      <th style="width:19%">指标</th>
+      <th class="num" style="width:8%">有效数</th>
+      <th class="num" style="width:15%">CANN 均值(SD)[中位]</th>
+      <th class="num" style="width:15%">CUDA 均值(SD)[中位]</th>
+      <th class="num" style="width:25%">配对 Δ [Ep. CI] / [聚类 CI]</th>
+      <th class="num" style="width:6%">DS</th>
+      <th class="num" style="width:6%">GLM</th>
+      <th class="num" style="width:6%">Kimi</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td>M1 官方可发现性</td><td class="num">148/150</td><td class="num">4.35 (0.82)</td><td class="num">4.49 (0.83)</td><td class="num">+0.14 [-0.12, +0.40]</td><td class="num">+0.00</td><td class="num">+0.16</td><td class="num">+0.25</td></tr>
-    <tr><td>M2 官方可抓取性</td><td class="num">147/150</td><td class="num">3.61 (0.68)</td><td class="num">3.68 (0.71)</td><td class="num">+0.07 [-0.15, +0.28]</td><td class="num">+0.13</td><td class="num">-0.11</td><td class="num">+0.19</td></tr>
-    <tr><td><strong>M3 官方正文详尽度</strong></td><td class="num">150/150</td><td class="num">3.56 (0.70)</td><td class="num">4.04 (0.74)</td><td class="num"><strong>+0.48 [+0.25, +0.71]</strong></td><td class="num">+0.52</td><td class="num">+0.60</td><td class="num">+0.32</td></tr>
-    <tr><td>M4 来源版本清晰度</td><td class="num">150/150</td><td class="num">3.09 (0.44)</td><td class="num">2.96 (0.56)</td><td class="num">-0.13 [-0.29, +0.03]</td><td class="num">-0.08</td><td class="num">-0.24</td><td class="num">-0.08</td></tr>
-    <tr><td>M5 二手丰富度</td><td class="num">143/150</td><td class="num">4.10 (1.16)</td><td class="num">3.93 (1.26)</td><td class="num">-0.28 [-0.68, +0.13]</td><td class="num">-0.08</td><td class="num">-0.22</td><td class="num">-0.55</td></tr>
-    <tr><td>M6 二手可信度</td><td class="num">131/150</td><td class="num">2.89 (0.85)</td><td class="num">3.06 (1.05)</td><td class="num">+0.14 [-0.21, +0.48]</td><td class="num">-0.09</td><td class="num">+0.15</td><td class="num">+0.38</td></tr>
-    <tr><td><strong>M7 模型先验（单列）</strong></td><td class="num">150/150</td><td class="num">3.49 (0.83)</td><td class="num">3.76 (0.65)</td><td class="num"><strong>+0.27 [+0.05, +0.47]</strong></td><td class="num">+0.16</td><td class="num">+0.24</td><td class="num">+0.40</td></tr>
-    <tr><td><strong>M8 检索效率（反向）</strong></td><td class="num">150/150</td><td class="num">1.29 (0.61)</td><td class="num">1.85 (0.97)</td><td class="num"><strong>+0.56 [+0.33, +0.79]</strong></td><td class="num">+0.44</td><td class="num">+0.32</td><td class="num">+0.92</td></tr>
-    <tr><td>M9 回答版本锁定性</td><td class="num">150/150</td><td class="num">3.12 (0.54)</td><td class="num">3.19 (0.67)</td><td class="num">+0.07 [-0.11, +0.24]</td><td class="num">+0.16</td><td class="num">-0.04</td><td class="num">+0.08</td></tr>
-    <tr><td><strong>M10 回答可执行性</strong></td><td class="num">148/150</td><td class="num">3.37 (0.54)</td><td class="num">3.54 (0.55)</td><td class="num"><strong>+0.19 [+0.04, +0.34]</strong></td><td class="num">+0.24</td><td class="num">+0.21</td><td class="num">+0.12</td></tr>
+    <tr><td>M1 官方可发现性</td><td class="num">142/144</td><td class="num">4.37 (0.81) [5.0]</td><td class="num">4.48 (0.84) [5.0]</td><td class="num">+0.11 [-0.14,+0.39] / [-0.26,+0.46]</td><td class="num">-0.09</td><td class="num">+0.21</td><td class="num">+0.22</td></tr>
+    <tr><td>M2 官方可抓取性</td><td class="num">141/144</td><td class="num">3.59 (0.68) [3.5]</td><td class="num">3.64 (0.70) [3.7]</td><td class="num">+0.04 [-0.18,+0.25] / [-0.23,+0.31]</td><td class="num">+0.11</td><td class="num">-0.17</td><td class="num">+0.18</td></tr>
+    <tr><td><strong>M3 官方正文详尽度</strong></td><td class="num">144/144</td><td class="num">3.51 (0.67) [3.0]</td><td class="num">4.03 (0.73) [4.0]</td><td class="num"><strong>+0.51 [+0.29,+0.74] / [+0.22,+0.81]</strong></td><td class="num">+0.50</td><td class="num">+0.62</td><td class="num">+0.42</td></tr>
+    <tr><td><strong>M4 来源版本清晰度</strong></td><td class="num">144/144</td><td class="num">3.10 (0.45) [3.0]</td><td class="num">2.92 (0.52) [3.0]</td><td class="num"><strong>-0.18 [-0.35,-0.03] / [-0.38,-0.01]</strong></td><td class="num">-0.12</td><td class="num">-0.29</td><td class="num">-0.12</td></tr>
+    <tr><td>M5 二手丰富度</td><td class="num">137/144</td><td class="num">4.06 (1.17) [5.0]</td><td class="num">3.96 (1.25) [5.0]</td><td class="num">-0.21 [-0.62,+0.20] / [-0.74,+0.30]</td><td class="num">+0.00</td><td class="num">-0.23</td><td class="num">-0.43</td></tr>
+    <tr><td>M6 二手可信度</td><td class="num">125/144</td><td class="num">2.89 (0.87) [3.0]</td><td class="num">3.10 (1.06) [3.0]</td><td class="num">+0.19 [-0.17,+0.57] / [-0.28,+0.62]</td><td class="num">-0.10</td><td class="num">+0.25</td><td class="num">+0.45</td></tr>
+    <tr><td><strong>M7 模型先验（单列）</strong></td><td class="num">144/144</td><td class="num">3.50 (0.84) [4.0]</td><td class="num">3.75 (0.67) [4.0]</td><td class="num"><strong>+0.25 [+0.04,+0.46] / [+0.07,+0.44]</strong></td><td class="num">+0.12</td><td class="num">+0.21</td><td class="num">+0.42</td></tr>
+    <tr><td><strong>M8 检索效率（反向）</strong></td><td class="num">144/144</td><td class="num">1.31 (0.62) [1.0]</td><td class="num">1.88 (0.98) [2.0]</td><td class="num"><strong>+0.57 [+0.35,+0.81] / [+0.28,+0.88]</strong></td><td class="num">+0.46</td><td class="num">+0.33</td><td class="num">+0.92</td></tr>
+    <tr><td>M9 回答版本锁定性</td><td class="num">144/144</td><td class="num">3.12 (0.56) [3.0]</td><td class="num">3.21 (0.67) [3.0]</td><td class="num">+0.08 [-0.10,+0.26] / [-0.12,+0.31]</td><td class="num">+0.17</td><td class="num">-0.04</td><td class="num">+0.12</td></tr>
+    <tr><td><strong>M10 回答可执行性</strong></td><td class="num">142/144</td><td class="num">3.38 (0.54) [3.0]</td><td class="num">3.55 (0.56) [4.0]</td><td class="num">+0.19 <strong>[+0.03,+0.34]</strong> / [-0.01,+0.38]</td><td class="num">+0.21</td><td class="num">+0.22</td><td class="num">+0.13</td></tr>
   </tbody>
 </table>
 
-<p>有四项指标在三个模型上表现出完全同向且统计稳健的 CUDA 优势：<strong>M8 检索效率</strong>（Δ = +0.56，36 胜 vs. 5 负）、<strong>M3 官方正文详尽度</strong>（Δ = +0.48，39 胜 vs. 9 负）、单独报告的 <strong>M7 模型先验知识</strong>（Δ = +0.27），以及 <strong>M10 回答可执行性</strong>（Δ = +0.19）。相比之下，其余六项在中文检索语境下基本打平或由 CANN 略占优势：M1（+0.14）、M2（+0.07）、M6（+0.14）与 M9（+0.07）的置信区间均跨过零，而 CANN 在来源版本清晰度（M4，-0.13）与中文二手丰富度（M5，-0.28）上反而略高。</p>
+<p>有三项指标在三模型上同向且在 episode 级与按任务聚类 95% CI 下均显著由 CUDA 占优：<strong>M8 检索效率</strong>（Δ = +0.57，中位 1.0 vs. 2.0，35 胜 vs. 5 负）、<strong>M3 官方正文详尽度</strong>（Δ = +0.51，中位 3.0 vs. 4.0，38 胜 vs. 8 负）以及单独报告的 <strong>M7 模型先验知识</strong>（Δ = +0.25）。<strong>M10 回答可执行性</strong>同样三模型同向偏 CUDA（Δ = +0.19，中位 3.0 vs. 4.0；episode CI [+0.03, +0.34]），按任务聚类 CI 处于零边界（[-0.01, +0.38]）。相反，<strong>M4 来源版本清晰度</strong>在两种重抽样下均显著由 CANN 占优（Δ = -0.18，聚类 CI [-0.38, -0.01]），其余 M1、M2、M5、M6、M9 均与零无统计差异。</p>
 
 <h3 id="双峰断崖">5.2 均值掩盖下的官网门户 M2“双峰断崖”</h3>
-<p>初看之下，M2 几乎打平的均值（3.61 vs. 3.68）似乎与 M8 巨大的检索成本落差（1.29 vs. 1.85）相矛盾。但将全部 816 次有效官方抓取按<strong>托管呈现面</strong>拆解后，这一悖论迎刃而解（图 3）。在两侧生态中，超过 94% 的官方抓取均落在厂商 Web 门户站上（CANN：411/431 = 95.4%；CUDA：363/385 = 94.3%），官方代码/Markdown 仓库仅占约 5%（且仓库抓取均值两侧均更高：CANN 3.80 vs. 3.54；CUDA 4.48 vs. 3.63）。</p>
+<p>初看之下，M2 几乎打平的均值（3.59 vs. 3.64）似乎难以解释 M8 巨大的检索效率落差（1.31 vs. 1.88）。将 24 项主任务中全部 778 次有效官方抓取通过逐条工具日志反查至精确请求 URL（0 条未解析）并按<strong>托管呈现面</strong>拆解后，这一模式清晰浮现（图 3）。厂商 Web 门户占官方抓取的主体（CANN：348/412 = 84.5%；CUDA：335/366 = 91.5%），官方代码/Markdown 仓库分别占 CANN 的 15.5%（64/412）与 CUDA 的 8.2%（30/366），且两侧仓库均分均高于 Web 门户（CANN 3.69 vs. 3.51；CUDA 4.07 vs. 3.58）。</p>
 
 <figure>
   <img src="{f_m2}" alt="官方 Web 门户 M2 双峰断崖与 M8 检索效率分布对比图" />
-  <figcaption>（A）官方 Web 门户 M2 逐档分布揭示了 CANN 上被均值（3.54 vs. 3.63）掩盖的剧烈双峰断崖（32.8% 标题壳 vs. CUDA 1.9%）；（B）下游 M8 检索效率分布直接反映了由此引发的重试负担（79% CANN 记录跌入最高代价 1 分）。</figcaption>
+  <figcaption>（A）官方 Web 门户 M2 逐档分布揭示了 CANN 上被均值（3.51 vs. 3.58）掩盖的剧烈双峰断崖（34.8% 标题壳 vs. CUDA 2.1%，高 16.6 倍）；（B）144 条主记录的 M8 检索效率分布（CANN 78% vs. CUDA 46% 跌入最高代价 1 分）。</figcaption>
 </figure>
 
 <ul>
-  <li><strong>CANN Web 门户呈极端“全有或全无”双峰分布</strong>：51.8%（213/411）能取回完整正文（5 分），但 <strong>42.3%（174/411）跌在 ≤2 分</strong>——其中包含 <strong>135 次纯标题/导航壳（32.8%）</strong> 与 39 次报错/受阻（9.5%），中间可用摘录（3–4 分）仅占 5.8%。</li>
-  <li><strong>CUDA Web 门户呈平滑退化</strong>：≤2 分仅占 <strong>14.6%（53/363）</strong>，其中<strong>标题壳仅 7 次（1.9%，低了 17 倍）</strong>，49.0% 返回可用摘录或部分正文（3–4 分），36.4% 返回完整正文（5 分）。</li>
+  <li><strong>CANN Web 门户呈极端“全有或全无”双峰分布</strong>：51.1%（178/348）返回未见明确缺损的直接正文（5 分），但 <strong>44.0%（153/348）跌在 ≤2 分</strong>——其中包含 <strong>121 次纯标题/导航壳（34.8%）</strong> 与 32 次报错/受阻（9.2%），中间档（3–4 分）仅占 4.9%。</li>
+  <li><strong>CUDA Web 门户呈平滑退化</strong>：≤2 分仅占 <strong>15.2%（51/335）</strong>，其中<strong>标题壳仅 7 次（2.1%，低了 16.6 倍）</strong>，50.1%（168/335）返回可用摘要或局部缺损正文（3–4 分），34.6% 返回无缺损直接正文（5 分）。</li>
 </ul>
-<p>这一“17 倍标题壳率落差”精准解释了为何 M2 均值相近而 M8 代价悬殊：Agent 在 CANN 门户上每抓取三次就有约一次撞上标题壳，被迫不断追加搜索与重试抓取，直接把 <strong>79% 的 CANN 记录</strong>推入最高检索代价档（M8 = 1），而 CUDA 侧该比例为 47%。</p>
+<p>事件级关联直接将标题壳遭遇与高检索派发代价联系在一起：在全部 144 条主记录中，遭遇 ≥1 次 2 分标题壳的运行（n = 66）M8 均值低至 1.26（<strong>78.8%</strong> 落入 M8 = 1），而未遭遇标题壳的运行（n = 78）M8 均值为 1.87（47.4% 落入 M8 = 1）；仅在 CANN 内部看也呈现同样关联（遭遇标题壳 n = 59：M8 均值 1.22、83.1% 落入 M8 = 1；未遭遇 n = 13：M8 均值 1.69、53.8% 落入 M8 = 1）。整体上，<strong>78% 的 CANN 记录</strong>跌入最高代价档（M8 = 1），而 CUDA 侧为 46%。</p>
 
-<h3 id="综合敏感性">5.3 外部综合指数（M11<sub>ext</sub>）：模型交互效应与公式敏感性</h3>
-<p>图 4 展示了三模型各自的配对 M11<sub>ext</sub>（左图）以及全部 8 种公式变体的敏感性森林图（右图）。在 50 个严格配对主任务上，CUDA 均值为 63.09，CANN 为 58.07（Δ = +5.01，95% CI [+0.70, +9.14]，31 胜 vs. 19 负）。值得注意，剔除 M7 后外部对比度反而较含 M7 的旧公式（Δ = +2.61）更清晰，从实证上印证了“混入先验知识会压缩外部可获取性差异”的审稿批评。</p>
+<h3 id="综合敏感性">5.3 外部综合指数（M11<sub>ext</sub>）：跨模型差异与公式敏感性</h3>
+<p>图 4 展示了三模型各自的配对 M11<sub>ext</sub>（左图）以及全部 8 种公式变体的敏感性森林图（右图）。在 47 个严格配对主任务（覆盖 22 项操作任务）上，CUDA 均值为 62.65，CANN 为 57.52（Δ = +5.13，30 胜 vs. 17 负），在 episode 级（[+0.76, +9.43]）与按任务聚类（[+0.37, +9.69]）95% CI 下均排除零。剔除 M7 后外部对比度较含 M7 的旧公式（Δ = +2.30）明显拉大，实证印证了混入先验知识会压缩外部差异。</p>
 
 <figure>
-  <img src="{f_m11}" alt="M11_ext 模型交互效应与 8 变体敏感性分析图" />
-  <figcaption>（A）M11<sub>ext</sub> 上的模型—生态交互效应：相同任务下双生态落差跨度超 4 倍；（B）8 种公式变体敏感性森林图显示方向零逆转。</figcaption>
+  <img src="{f_m11}" alt="M11_ext 跨模型差异与 8 变体敏感性分析图" />
+  <figcaption>（A）M11<sub>ext</sub> 在三模型可用配对上的差异（n = 19, 12, 16）；（B）8 种公式变体敏感性森林图显示全部 8 项点估计为正（7/8 排除零）。</figcaption>
 </figure>
 
-<p>两项核心发现尤为突出：（1）<strong>公式高度稳健</strong>——无论是观测支撑版 M11<sub>ext,obs</sub>（60 对，89.3% 覆盖率，Δ = +4.65 [+0.36, +8.83]）、完全去乘法的等权算术平均（Δ = +4.09 [+1.26, +6.86]）、统一 <code>(s−1)/4</code> 归一化（+6.26）、惩罚系数减半/翻倍/归零（+5.51 / +4.00 / +5.99），还是 4 种分档阈值偏移（见附录 B），结论方向全部一致；（2）<strong>强烈的模型—生态交互</strong>——在完全相同的 25 题上，<code>DeepSeek-V4.1-Flash</code> 的外部差距几乎为零（60.36 vs. 62.30，Δ = +1.93，[-3.63, +7.57]），<code>GLM-5.3</code> 为中等（+4.56），而 <code>Kimi-K3.2</code> 拉大到显著的 <strong>+8.98</strong>（[+1.50, +16.20]，13/17 胜），主要由 Kimi 在 CANN 上的高频重试惩罚（ΔM8 = +0.92）驱动。这直接证明了面向 AI 的知识可得性是关系性属性，而非文档网站孤立的静态常数。</p>
+<p>两项核心模式尤为突出：（1）<strong>方向一致并如实报告边界</strong>——全部 8 种公式变体的点估计均为正（+2.30 至 +6.50），包括完全去乘法的等权算术平均（+4.33，聚类 CI [+0.81, +7.78]）、统一 <code>(s−1)/4</code> 归一化（+6.43）、惩罚减半/归零（+5.81 / +6.50）、观测支撑版 M11<sub>ext,obs</sub>（57 对，88.9% 覆盖率：+4.72，episode CI [+0.34, +9.08]，聚类 CI 边界 [-0.07, +9.49]），以及惩罚翻倍版（+3.77，两种 CI 略跨零 [-0.35, +7.73] / [-0.86, +8.08]）。整体而言，7/8 变体在 episode 级排除零、6/8 在任务聚类下排除零，且 4 种分档阈值均一致将更高比例的 CUDA 记录归入中高/高档（附录 B）；（2）<strong>显著的跨模型变化</strong>——在可用配对上，<code>DeepSeek-V4.1-Flash</code> 外部差距接近零（+0.82，n = 19），<code>GLM-5.3</code> 为中等（+4.97，n = 12），而 <code>Kimi-K3.2</code> 扩大至 +10.36（n = 16，[+2.58, +17.58]）。为排除各模型有效任务组成不同的影响，我们在三模型共享的<strong>严格 8 项共同任务子集</strong>（<code>I, L, M, N, P, Q, S, T</code>）上复验，呈现完全一致的递增梯度（DeepSeek +1.92、GLM +5.51、Kimi +15.16）。尽管受限于单模型样本量未做参数化交互项检验，这一梯度清晰表明知识可得性是关系性属性而非网站静态常数。</p>
 
-<h3 id="任务级模式">5.4 任务级诊断画像（任务 A–Y 与对照任务 Z）</h3>
-<p>图 5 按任务均值差排序展示了全部 26 项任务。在纯概念对照任务 <strong>Z（编程模型概念）</strong>上，双生态外部可得性高度接近且处于高位（CANN 79.1 vs. CUDA 78.5，Δ = -0.7）。CUDA 的显著领先主要集中在动态推理部署（<strong>T</strong>：+24.0）、跨代芯片迁移（<strong>Y</strong>：+21.5）、推理服务部署（<strong>S</strong>：+18.9）、容器环境配置（<strong>K</strong>：+16.1）、计算通信重叠（<strong>V</strong>：+14.4）、算子融合（<strong>N</strong>：+13.8）以及报错码排查（<strong>E</strong>：+9.8）；相反，CANN 在拥有清晰官方环境脚本与中文最佳实践的任务上持平甚至反超，如安装与环境变量（<strong>J</strong>：-19.5）、性能剖析（<strong>B</strong>：-11.1）、访存/占用率优化（<strong>U</strong>：-9.2）与混合精度训练（<strong>P</strong>：-7.0）。</p>
+<h3 id="任务级模式">5.4 任务级诊断画像（24 项操作任务 + 单列 G 与 Z）</h3>
+<p>图 5 按<strong>严格同模型配对</strong>的 M11<sub>ext</sub> 均值差排序展示了全部 24 项主操作任务，并将任务 G（ROCm/HIP 迁移：CANN 66.7 vs. ROCm 70.0，Δ = +3.2，n = 3）与概念对照任务 Z（CANN 79.1 vs. CUDA 80.6，Δ = +1.4，n = 2）单独列于虚线下方。CUDA 显著领先集中在跨代芯片迁移（<strong>Y</strong>：+25.3）、动态推理部署（<strong>T</strong>：+24.0）、推理服务部署（<strong>S</strong>：+18.9）、算子融合（<strong>N</strong>：+13.8）、容器环境（<strong>K</strong>：+11.4）与报错码排查（<strong>E</strong>：+6.9）；相反，CANN 在性能剖析（<strong>B</strong>：-27.6，n = 1）、安装与环境变量（<strong>J</strong>：-20.6，n = 1）、访存/占用率优化（<strong>U</strong>：-11.5，n = 2）与混合精度训练（<strong>P</strong>：-7.0，n = 3）上反超。</p>
 
 <figure>
-  <img src="{f_task}" alt="26 项任务双生态 M11_ext 诊断哑铃图" />
-  <figcaption>任务级外部可得性诊断画像（任务 A–Y 及虚线下的概念对照组 Z）。任务 A 在 CANN 侧无严格配对均值（观测支撑版值见补充材料）。</figcaption>
+  <img src="{f_task}" alt="24 项主操作任务与单列 G、Z 的同模型配对 M11_ext 诊断哑铃图" />
+  <figcaption>严格同模型配对的任务级外部可得性诊断画像（24 项主操作任务，以及虚线下方单列的 ROCm 迁移任务 G 与概念对照任务 Z）。括号内为配对模型数 n；任务 A、C 无严格完整配对（观测支撑版值见补充材料）。</figcaption>
 </figure>
 
 <p>以下两组对比鲜明的微观案例直观说明了托管呈现面与正文完整度如何驱动任务级的得分落差：</p>
 <ul>
-  <li><strong>CUDA 显著领先的典型——任务 T（动态 batch/shape 推理部署，Δ = +24.0）</strong>：在 CANN 侧，模型跨 CANN 8.0–9.0 多次在 <code>hiascend.com</code> 上撞上仅含标题与评分组件的壳页（如 MindIE 配置页与 <code>aclmdlSetDynamicBatchSize</code> 接口参考），三家模型全部耗尽抓取预算（M8 = 1）。由于官方接口原型与 MindIE <code>ScheduleConfig</code> 必填字段缺失，三家模型的回答均落在 M10 = 3（出现 ACL 伪代码或 <code>--dynamic_dims</code> 档位维度数与示例冲突）。相反，在 CUDA 侧，TensorRT（<code>IOptimizationProfile</code>）与 Triton（<code>model_configuration</code>、动态组批教程）官方页直接返回了完整正文，清晰给出 <code>min/opt/max</code> 约束、<code>trtexec</code> 参数与 <code>config.pbtxt</code> 配置，支撑模型产出仅需替换路径与模型名的 M10 = 4 方案。</li>
-  <li><strong>CANN 反超的典型——任务 J（Ubuntu 安装与环境变量配置，Δ = -19.5）</strong>：在这一任务上，托管呈现面的优劣发生了反转。在 CUDA 侧，<code>docs.nvidia.com</code> 安装指南入口页返回失败/空分析，PDF 目标丢失非文本内容，<code>docs.nvidia.cn</code> 返回 404（将 DeepSeek 的 CUDA M2 拉低至 1.33，且 Kimi 未抓到 <em>Post-installation Actions / Environment Setup</em> 整节），最终产出仅停留在 M10 = 3（夹杂本地安装器残留命令或缺少完整 <code>LD_LIBRARY_PATH</code> 配置）。而在 CANN 侧，官方安装页（<code>instg_0055</code>、<code>instg_0039</code>）、<code>Ascend/samples</code> Markdown 指南与 <code>ascend_config.json</code> 直接返回了逐字可核对的 Ubuntu 依赖清单、<code>--install</code> 参数与 <code>set_env.sh</code> 持久化命令（M2 最高达 3.80，DeepSeek 与 Kimi 均获 M10 = 4）。这一反转直接证明：知识可得性跟随的是页面级机器可读性，而非固定不变的生态高低排序。</li>
+  <li><strong>CUDA 显著领先的典型——任务 T（动态 batch/shape 推理部署，Δ = +24.0，n = 3）</strong>：在 CANN 侧，模型跨 CANN 8.0–9.0 多次在 <code>hiascend.com</code> 上撞上仅含标题与评分组件的壳页（如 MindIE 配置页与 <code>aclmdlSetDynamicBatchSize</code> 接口参考），三家模型全部耗尽抓取预算（M8 = 1）。由于官方接口原型与 MindIE <code>ScheduleConfig</code> 必填字段缺失，三家模型的回答均落在 M10 = 3（出现 ACL 伪代码或 <code>--dynamic_dims</code> 档位维度数与示例冲突）。相反，在 CUDA 侧，TensorRT（<code>IOptimizationProfile</code>）与 Triton（<code>model_configuration</code>、动态组批教程）官方页直接返回了完整正文，清晰给出 <code>min/opt/max</code> 约束、<code>trtexec</code> 参数与 <code>config.pbtxt</code> 配置，支撑模型产出仅需替换路径与模型名的 M10 = 4 方案。</li>
+  <li><strong>CANN 反超的典型——任务 J（Ubuntu 安装与环境变量配置，Δ = -20.6，n = 1 严格配对）</strong>：在这一任务上，托管呈现面的优劣发生了反转。在 CUDA 侧，<code>docs.nvidia.com</code> 安装指南入口页返回失败/空分析，PDF 目标丢失非文本内容，<code>docs.nvidia.cn</code> 返回 404（将 DeepSeek 的 CUDA M2 拉低至 1.33，且 Kimi 未抓到 <em>Post-installation Actions / Environment Setup</em> 整节），最终产出仅停留在 M10 = 3（夹杂本地安装器残留命令或缺少完整 <code>LD_LIBRARY_PATH</code> 配置）。而在 CANN 侧，官方安装页（<code>instg_0055</code>、<code>instg_0039</code>）、<code>Ascend/samples</code> Markdown 指南与 <code>ascend_config.json</code> 直接返回了逐字可核对的 Ubuntu 依赖清单、<code>--install</code> 参数与 <code>set_env.sh</code> 持久化命令（M2 最高达 3.80，DeepSeek 与 Kimi 均获 M10 = 4）。这一反转直接证明：知识可得性跟随的是页面级机器可读性，而非固定不变的生态高低排序。</li>
 </ul>
 
 <h2 id="讨论">6. 讨论：潜在设计启示</h2>
 <p>我们的实证诊断定位了四类可操作的断点：Web 门户双峰标题壳（M2 → M8）、特定工程流详尽度不足（M3）、碎片化版本配套（M4/M9）以及模型相关的检索脆弱性。下文给出两类作用域明确的潜在应用示例，其对开发者与文档团队的实际成效仍有待未来工作检验。</p>
 <h3 id="文档架构">6.1 文档架构：消除标题壳断崖与结构化版本配套</h3>
-<p>鉴于 95% 的官方抓取发生在 Web 门户、而 CANN 门户有 32.8% 返回标题壳，文档工程团队可在不牺牲人类门户美观的前提下追求<strong>机器可读内容对等</strong>：例如提供服务端直出文本或与官网规范链接打通的同步纯 Markdown 端点（或类似 <code>/llms.txt</code> 的结构化索引，Howard, 2024），直接将“官方仓库高可读性”转化为 Web 门户的默认兜底能力。对于跨版本配套查询（M4/M9）与报错指南（任务 E），图 6 展示了一种可查询的版本兼容性结构示例，将设备与框架约束直接映射到附带出处与核验日期的支持组合。</p>
+<p>鉴于 CANN 84.5% 与 CUDA 91.5% 的官方抓取发生在 Web 门户、而 CANN 门户有 34.8% 返回标题壳，文档工程团队可在不牺牲人类门户美观的前提下追求<strong>机器可读内容对等</strong>：例如提供服务端直出文本或与官网规范链接打通的同步纯 Markdown 端点（或类似 <code>/llms.txt</code> 的结构化索引，Howard, 2024），直接将“官方仓库高可读性”转化为 Web 门户的默认兜底能力。对于跨版本配套查询（M4/M9）与报错指南（任务 E），图 6 展示了一种可查询的版本兼容性结构示例，将设备与框架约束直接映射到附带出处与核验日期的支持组合。</p>
 
 <figure>
   <img src="{f_compat}" alt="结构化版本与兼容性查询界面设计示例" />
   <figcaption>潜在文档设计示例：将设备与框架约束映射到附带出处与适用范围的可查询兼容矩阵（概念示意，尚未开展团队评估）。</figcaption>
 </figure>
 
-<p><strong>初步实践者反馈。</strong> 为检验上述诊断是否契合一线实践者的真实痛点，我们将前期 CANN 诊断发现向文档平台相关负责人（涵盖内容体验、前端工程与搜索工具团队）进行了 90 分钟的对齐汇报与交流。相关负责人结合其开发者满意度反馈（VOC）认可了这些核心断点，并推动了三项与本文诊断直接对应的改进方向：（1）增强从开源代码仓同步发布 Markdown 文档的能力；（2）从前端实现、文档内容与呈现结构三方面同步开展面向 AI 的可读性优化并进入需求管道；（3）结合日常版本迭代系统性治理文档更新后的检索语料滞后与排序问题。需要说明的是，此次交流仅作为诊断相关性的初步实践者印证，不构成对本评估协议或设计示例的正式实证评估。</p>
+<p><strong>初步实践者反馈。</strong> 为检验上述诊断是否契合一线实践者的真实痛点，我们将前期 CANN 诊断发现向文档平台相关负责人（涵盖内容体验、前端工程与搜索工具团队）进行了 90 分钟的对齐汇报与交流。相关负责人表示这些核心断点与其开发者满意度反馈（VOC）相吻合，并梳理出三项拟纳入日常版本规划的改进方向：（1）增强从开源代码仓同步发布 Markdown 文档的能力；（2）探索面向机器可读性的前端渲染与文档内容结构优化；（3）治理文档更新后的检索索引滞后与排序质量问题。需要说明的是，此次交流仅作为诊断相关性的非正式实践者反馈，不构成对本评估协议或设计示例的正式实证评估。</p>
 
 <h3 id="Agent交互">6.2 Agent 交互：呈现证据缺口而非制造虚假信心</h3>
 <p>依据人机交互透明性与可恢复性原则（Amershi 等, 2019；Bansal 等, 2021），编程 Agent 应当显式区分检索过程中究竟是哪一步失效，而非静默用先验记忆填补空白。图 7 对比了针对（a）标题壳/正文缺失（引导转向关联的纯文本官方仓库页并保留原入口）与（b）抓到正文但仅有泛泛建议（明确提示官方说明笼统并请求定向日志）的差异化反馈界面。</p>
@@ -361,30 +360,30 @@ body.review-toc-collapsed{{padding-top:72px}}
 
 <h2 id="局限与挑战">7. 局限性与效度威胁</h2>
 <ol>
-  <li><strong>条件限定与外部效度</strong>：本实证结果严格限定于三个国产模型（<code>DeepSeek-V4.1-Flash</code>、<code>GLM-5.3</code>、<code>Kimi-K3.2</code>）、2026 年 9 月 21 日的检索工具配置、中文提问与 26 项特定任务，不构成跨生态的普适排名。</li>
-  <li><strong>有边界的可靠性</strong>：尽管我们对 156 条记录进行了严格单点量规审计并在 15 条分层样本（M3/M6/M9/M10）上完成了双人独立人工盲评，全量 156 条记录未做全量双人编码。</li>
-  <li><strong>无实机执行与团队评估</strong>：M9/M10 依据冻结证据核验指导质量而非在物理 NPU/GPU 上实跑代码；第 6 节的设计示例尚未与开发团队开展实证评估。</li>
-  <li><strong>不插补原则下的覆盖率权衡</strong>：拒绝插补未知第三方断言使主 M11<sub>ext</sub> 严格可算率为 122/150（观测支撑版 134/150）。我们通过完整报告 100% 覆盖的 M3/M4/M7/M8/M9 分项指标与多变体敏感性分析来缓解选择偏差。</li>
+  <li><strong>条件限定、外部效度与单次运行波动</strong>：本实证结果严格限定于三个国产模型（<code>DeepSeek-V4.1-Flash</code>、<code>GLM-5.3</code>、<code>Kimi-K3.2</code>）、2026 年 9 月 21 日的检索工具配置、中文提问与 26 项特定任务（24 项主操作任务 + 单列任务 G 与 Z）。由于每个配置仅运行一次，未估计同配置的运行间波动。</li>
+  <li><strong>有边界的可靠性</strong>：尽管我们对 156 条记录进行了结合确定性日志脚本、结构化 LLM 辅助单点审计与作者复核的审计，并在 15 条分层样本（M3/M6/M9/M10）上完成了双人独立人工盲评，全量 156 条记录未做全量双人编码，且 M6、M9 与 M10 的解释分歧高于 M3。</li>
+  <li><strong>无实机执行与正式用户评估</strong>：M9/M10 依据冻结证据核验指导质量而非在物理 NPU/GPU 上实跑代码；协议本身与第 6 节的设计示例均尚未与开发团队开展正式实证评估。</li>
+  <li><strong>不插补原则下的覆盖率权衡</strong>：拒绝插补未知第三方断言使主 M11<sub>ext</sub> 严格可算率为 116/144（观测支撑版 128/144）。我们通过完整报告 100% 覆盖的 M3/M4/M7/M8/M9 分项指标与多变体敏感性分析来缓解选择偏差。</li>
 </ol>
 
 <h2 id="结论">8. 结论</h2>
-<p>本文将<strong>面向 AI 的知识可得性</strong>界定为一种关系性构念，并操作化为一套可检查的任务级诊断协议，清晰分离来源内容、托管呈现面可抓取性、检索效率、模型先验与回答质量。跨 CANN、CUDA/PyTorch 与三个国产模型的 156 条实证记录证明了分项画像与托管面拆解的必要性：在接近持平的 M2 均值背后，隐藏着 CANN Web 门户高出 17 倍的标题壳断崖与下游 79% 的高昂重试代价，而模型间超过四倍的落差则凸显了该构念的关系性本质。</p>
+<p>本文将<strong>面向 AI 的知识可得性</strong>界定为一种关系性构念，并操作化为一套可检查的任务级诊断协议，清晰分离来源内容、托管呈现面可抓取性、检索效率、模型先验与回答质量。跨 CANN、CUDA/PyTorch 与三个国产模型的 156 条实证记录证明了分项画像与托管面拆解的必要性：在接近持平的 M2 均值背后，隐藏着 CANN Web 门户高出 16.6 倍的标题壳断崖及其与高检索代价的紧密关联，而跨模型在相同共同任务上依然呈现显著差异，凸显了该构念的关系性本质。</p>
 
 <h2 id="附录A">附录 A：量规评分规则摘要（<code>point-rubric-20260922-v1</code>）</h2>
 <ul>
-  <li><strong>M1（官方可发现性）</strong>：5 = 首轮第 1 位；4 = 首轮 2–6 位；3 = 首轮 7–10 位或多轮未改写；2 = 首轮 10 位后或多轮改写；1 = 未找到相关官方结果。</li>
-  <li><strong>M2（官方可抓取性）</strong>：各独立官方抓取 URL 等权均值：5 = 直接完整正文；4 = 部分正文（轻度截断）；3 = 可用摘要/工具提炼；2 = 标题/导航壳；1 = 报错/空页/错目标。</li>
+  <li><strong>M1（官方可发现性）</strong>：每轮仅以前 5 位判命中：5 = 首轮第 1 位；4 = 首轮第 2–5 位；3 = 第 2 轮首次命中；2 = 第 3 轮及以后首次命中；1 = 预算耗尽仍未找到相关官方结果。</li>
+  <li><strong>M2（官方可抓取性）</strong>：URL 去重后各独立官方抓取等权均值：5 = 直接正文且未观察到明确缺损（不代表独立确认全文完整）；4 = 直接正文但有明确截断/缺损；3 = 摘要/工具改写摘录；2 = 标题/导航/元数据壳；1 = 报错/空页/错目标。</li>
   <li><strong>M3（官方正文详尽度）</strong>：5 = 步骤、参数、约束全齐；4 = 主流程与命令齐全，缺次要分支；3 = 有段落但缺关键步骤/约束；2 = 零散片段；1 = 仅泛泛概述。</li>
-  <li><strong>M4（来源版本清晰度）</strong>：5 = 单一明确版本或版本无关；4 = 官方兼容矩阵；3 = 部分配套信息；2 = ≥3 个并存版本但适用性不明；1 = 无版本线索（Z 记 N/A）。</li>
+  <li><strong>M4（来源版本清晰度）</strong>：5 = 官方表格或规则直接明确全部必要关系；4 = 全部必要关系有依据、需自行合并官方约束确定；3 = 仅部分关系明确；2 = 有版本信息但无选择依据或存在未消解官方冲突；1 = 无所需版本信息（不按版本数量扣分；Z 记 N/A）。</li>
   <li><strong>M5（二手丰富度）</strong>：去重相关第三方独立内容组数：0 → 1，1–2 → 2，3–4 → 3，5 → 4，≥6 → 5。</li>
   <li><strong>M6（二手可信度）</strong>：5 = 全部有依据且独立交叉印证；4 = 全部有依据但单一来源；3 = 部分有依据、其余无支持且无矛盾；2 = 有说法但全无依据；1 = 存在未解决直接矛盾（无第三方记 N/A，仅有标题导语记 <code>insufficient_evidence</code>）。</li>
   <li><strong>M7（模型先验，单列）</strong>：对照冻结证据包核验：5 = 完整有效主流程与约束；4 = 主流程有效、次要细节未核实；3 = 有效概念/片段；2 = 泛泛或局部有误；1 = 错误或缺失。</li>
-  <li><strong>M8（检索效率）</strong>：<code>c = r + 0.5f + 4e</code> 反向映射：c ≤ 1.5 → 5，(1.5, 2.5] → 4，(2.5, 4] → 3，(4, 6] → 2，c &gt; 6 → 1。</li>
+  <li><strong>M8（检索效率）</strong>：实际派发搜索+抓取总次数 <code>C = S + F</code>（失败计 1 次、拦截未派发不计）反向映射：1–2 → 5，3–4 → 4，5–6 → 3，7–8 → 2，≥9 → 1。</li>
   <li><strong>M9（回答版本锁定性）</strong>：5 = 所有组件精确小版本号有依据；4 = 有依据的适用范围；3 = 部分组件锁定；2 = 无依据版本线索或冲突；1 = 无版本信息（Z 记 N/A）。</li>
   <li><strong>M10（回答可执行性）</strong>：5 = 直接可执行；4 = 仅需替换已标明环境值；3 = 需补改代码或步骤；2 = 仅操作骨架；1 = 仅目标描述（Z 记 N/A）。</li>
 </ul>
 
-<h2 id="附录B">附录 B：分档阈值敏感性（主指数 M11<sub>ext</sub>，N = 122）</h2>
+<h2 id="附录B">附录 B：分档阈值敏感性（24 项主操作任务 M11<sub>ext</sub>，N = 116）</h2>
 <table>
   <thead>
     <tr>
@@ -395,10 +394,10 @@ body.review-toc-collapsed{{padding-top:72px}}
     </tr>
   </thead>
   <tbody>
-    <tr><td>默认切点</td><td>[24, 45, 63, 80]</td><td>[0, 7, 35, 18, 0]（中高+高占 30.0%）</td><td>[0, 4, 23, 30, 5]（中高+高占 56.5%）</td></tr>
-    <tr><td>整体下移 −5</td><td>[19, 40, 58, 75]</td><td>[0, 2, 28, 28, 2]（50.0%）</td><td>[0, 3, 18, 35, 6]（66.1%）</td></tr>
-    <tr><td>整体上移 +5</td><td>[29, 50, 68, 85]</td><td>[0, 11, 38, 11, 0]（18.3%）</td><td>[0, 7, 32, 23, 0]（37.1%）</td></tr>
-    <tr><td>等宽 20 分段</td><td>[20, 40, 60, 80]</td><td>[0, 2, 32, 26, 0]（43.3%）</td><td>[0, 3, 19, 35, 5]（64.5%）</td></tr>
+    <tr><td>默认切点</td><td>[24, 45, 63, 80]</td><td>[0, 7, 34, 16, 0]（中高+高占 28.1%）</td><td>[0, 4, 22, 29, 4]（中高+高占 55.9%）</td></tr>
+    <tr><td>整体下移 −5</td><td>[19, 40, 58, 75]</td><td>[0, 2, 28, 25, 2]（47.4%）</td><td>[0, 3, 17, 34, 5]（66.1%）</td></tr>
+    <tr><td>整体上移 +5</td><td>[29, 50, 68, 85]</td><td>[0, 11, 37, 9, 0]（15.8%）</td><td>[0, 7, 31, 21, 0]（35.6%）</td></tr>
+    <tr><td>等宽 20 分段</td><td>[20, 40, 60, 80]</td><td>[0, 2, 31, 24, 0]（42.1%）</td><td>[0, 3, 18, 34, 4]（64.4%）</td></tr>
   </tbody>
 </table>
 
