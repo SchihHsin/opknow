@@ -1,0 +1,674 @@
+{
+  "protocol": "Stratified blind two-human-evaluator reliability check (15 episodes E01-E15; 5 per model; 8 CANN / 7 CUDA)",
+  "qc_note": "Excluded 2 anonymous speed-submissions (<4 min: 105s and 236s, zero rationales) from an open group link; retained 2 verified independent AI-systems engineers (H1, H2).",
+  "primary_vs_h1": {
+    "overall": {
+      "total_items": 60,
+      "both_numeric": 58,
+      "exact_n": 38,
+      "exact_pct": 65.5,
+      "within1_n": 55,
+      "within1_pct": 94.8,
+      "gt1_n": 3,
+      "kw_linear": 0.409,
+      "kw_quad": 0.485,
+      "krippendorff_alpha": 0.486,
+      "mean_bias_b_minus_a": -0.12
+    },
+    "M3": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 11,
+      "exact_pct": 73.3,
+      "within1_n": 15,
+      "within1_pct": 100.0,
+      "gt1_n": 0,
+      "kw_linear": 0.677,
+      "kw_quad": 0.778,
+      "krippendorff_alpha": 0.784,
+      "mean_bias_b_minus_a": -0.13
+    },
+    "M6": {
+      "total_items": 15,
+      "both_numeric": 13,
+      "exact_n": 5,
+      "exact_pct": 38.5,
+      "within1_n": 12,
+      "within1_pct": 92.3,
+      "gt1_n": 1,
+      "kw_linear": 0.193,
+      "kw_quad": 0.402,
+      "krippendorff_alpha": 0.414,
+      "mean_bias_b_minus_a": 0.23
+    },
+    "M9": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 12,
+      "exact_pct": 80.0,
+      "within1_n": 13,
+      "within1_pct": 86.7,
+      "gt1_n": 2,
+      "kw_linear": 0.348,
+      "kw_quad": -0.0,
+      "krippendorff_alpha": -0.065,
+      "mean_bias_b_minus_a": -0.33
+    },
+    "M10": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 10,
+      "exact_pct": 66.7,
+      "within1_n": 15,
+      "within1_pct": 100.0,
+      "gt1_n": 0,
+      "kw_linear": 0.118,
+      "kw_quad": 0.118,
+      "krippendorff_alpha": 0.099,
+      "mean_bias_b_minus_a": -0.2
+    }
+  },
+  "primary_vs_h2": {
+    "overall": {
+      "total_items": 60,
+      "both_numeric": 58,
+      "exact_n": 37,
+      "exact_pct": 63.8,
+      "within1_n": 55,
+      "within1_pct": 94.8,
+      "gt1_n": 3,
+      "kw_linear": 0.372,
+      "kw_quad": 0.392,
+      "krippendorff_alpha": 0.397,
+      "mean_bias_b_minus_a": -0.02
+    },
+    "M3": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 9,
+      "exact_pct": 60.0,
+      "within1_n": 15,
+      "within1_pct": 100.0,
+      "gt1_n": 0,
+      "kw_linear": 0.464,
+      "kw_quad": 0.595,
+      "krippendorff_alpha": 0.608,
+      "mean_bias_b_minus_a": 0
+    },
+    "M6": {
+      "total_items": 15,
+      "both_numeric": 13,
+      "exact_n": 6,
+      "exact_pct": 46.2,
+      "within1_n": 10,
+      "within1_pct": 76.9,
+      "gt1_n": 3,
+      "kw_linear": 0.04,
+      "kw_quad": -0.0,
+      "krippendorff_alpha": 0.037,
+      "mean_bias_b_minus_a": -0.08
+    },
+    "M9": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 13,
+      "exact_pct": 86.7,
+      "within1_n": 15,
+      "within1_pct": 100.0,
+      "gt1_n": 0,
+      "kw_linear": 0.727,
+      "kw_quad": 0.727,
+      "krippendorff_alpha": 0.731,
+      "mean_bias_b_minus_a": 0.13
+    },
+    "M10": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 9,
+      "exact_pct": 60.0,
+      "within1_n": 15,
+      "within1_pct": 100.0,
+      "gt1_n": 0,
+      "kw_linear": 0.0,
+      "kw_quad": 0.0,
+      "krippendorff_alpha": 0.011,
+      "mean_bias_b_minus_a": -0.13
+    }
+  },
+  "h1_vs_h2": {
+    "overall": {
+      "total_items": 60,
+      "both_numeric": 60,
+      "exact_n": 43,
+      "exact_pct": 71.7,
+      "within1_n": 56,
+      "within1_pct": 93.3,
+      "gt1_n": 4,
+      "kw_linear": 0.423,
+      "kw_quad": 0.411,
+      "krippendorff_alpha": 0.413,
+      "mean_bias_b_minus_a": 0.08
+    },
+    "M3": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 10,
+      "exact_pct": 66.7,
+      "within1_n": 14,
+      "within1_pct": 93.3,
+      "gt1_n": 1,
+      "kw_linear": 0.494,
+      "kw_quad": 0.5,
+      "krippendorff_alpha": 0.513,
+      "mean_bias_b_minus_a": 0.13
+    },
+    "M6": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 9,
+      "exact_pct": 60.0,
+      "within1_n": 14,
+      "within1_pct": 93.3,
+      "gt1_n": 1,
+      "kw_linear": 0.222,
+      "kw_quad": 0.366,
+      "krippendorff_alpha": 0.349,
+      "mean_bias_b_minus_a": -0.33
+    },
+    "M9": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 10,
+      "exact_pct": 66.7,
+      "within1_n": 13,
+      "within1_pct": 86.7,
+      "gt1_n": 2,
+      "kw_linear": 0.234,
+      "kw_quad": 0.0,
+      "krippendorff_alpha": -0.135,
+      "mean_bias_b_minus_a": 0.47
+    },
+    "M10": {
+      "total_items": 15,
+      "both_numeric": 15,
+      "exact_n": 14,
+      "exact_pct": 93.3,
+      "within1_n": 15,
+      "within1_pct": 100.0,
+      "gt1_n": 0,
+      "kw_linear": 0.762,
+      "kw_quad": 0.762,
+      "krippendorff_alpha": 0.768,
+      "mean_bias_b_minus_a": 0.07
+    }
+  },
+  "alpha_3way": {
+    "overall": 0.437,
+    "M3": 0.638,
+    "M6": 0.281,
+    "M9": 0.16,
+    "M10": 0.246
+  },
+  "ecosystem_direction": {
+    "M3": {
+      "primary": {
+        "cann": 3.5,
+        "cuda": 4.14,
+        "diff": 0.64
+      },
+      "h1": {
+        "cann": 3.25,
+        "cuda": 4.14,
+        "diff": 0.89
+      },
+      "h2": {
+        "cann": 3.75,
+        "cuda": 3.86,
+        "diff": 0.11
+      }
+    },
+    "M6": {
+      "primary": {
+        "cann": 2.71,
+        "cuda": 3.5,
+        "diff": 0.79
+      },
+      "h1": {
+        "cann": 3.12,
+        "cuda": 3.71,
+        "diff": 0.59
+      },
+      "h2": {
+        "cann": 3.25,
+        "cuda": 2.86,
+        "diff": -0.39
+      }
+    },
+    "M9": {
+      "primary": {
+        "cann": 3.12,
+        "cuda": 3.57,
+        "diff": 0.45
+      },
+      "h1": {
+        "cann": 3,
+        "cuda": 3,
+        "diff": 0
+      },
+      "h2": {
+        "cann": 3.38,
+        "cuda": 3.57,
+        "diff": 0.2
+      }
+    },
+    "M10": {
+      "primary": {
+        "cann": 3.25,
+        "cuda": 3.43,
+        "diff": 0.18
+      },
+      "h1": {
+        "cann": 3,
+        "cuda": 3.29,
+        "diff": 0.29
+      },
+      "h2": {
+        "cann": 3.12,
+        "cuda": 3.29,
+        "diff": 0.16
+      }
+    }
+  },
+  "episodes": [
+    {
+      "blind_id": "E01",
+      "task_id": "N",
+      "ecosystem": "cann",
+      "model": "glm-5.3",
+      "primary": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 5,
+        "M6": 4,
+        "M9": 4,
+        "M10": 4
+      },
+      "h1_note": "融合开关、怎么看融合结果、怎么写图融合 Pass，都讲得比较清楚。但 UB 融合怎么自定义，还是得自己继续查。几个版本的资料放在一起，也没完全说明接口和芯片该怎么对应。照着做的话，编译和配置还有内容要补。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E02",
+      "task_id": "H",
+      "ecosystem": "cuda",
+      "model": "kimi-k3-2",
+      "primary": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "校准接口讲得比较细，但从准备数据到最后部署推理，材料和答案都还有缺口。示例里的数据读取、网络构建和推理执行没有补完整，拿来还不能直接跑。第三方命令只有部分能核对，部署环境和硬件适用范围也没交代齐。",
+      "h2_note": "官方直抓可核对校准器、批次和缓存接口，但完整构建部署主要见摘要。第三方片段部分支持 --calib，细节未都能互证。TensorRT 弃用点有依据，CUDA/GPU 配套未锁定，sm_61 说法不可靠。示例还需补校准批次、模型解析和推理调用。"
+    },
+    {
+      "blind_id": "E03",
+      "task_id": "D",
+      "ecosystem": "cann",
+      "model": "kimi-k3-2",
+      "primary": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "生成工程、编译安装和 PyTorch 扩展都有参考，但完整算子实现和集成示例还没凑齐。答案省略了关键内核实现，扩展构建文件也需要自己补。不同版本的资料混在一起，配套关系不够明确，第三方代码也只有部分能从材料中得到印证。",
+      "h2_note": "官方直抓覆盖工程生成、打包和 PyTorch 注册主流程，核函数和 Tiling 的完整实现较少。社区说法可互证主流程，部分实现细节缺交叉依据。文档版号明确，但未给可验证的 CANN、torch_npu 与 PyTorch 配套。示例还需补 KernelAdd、反向适配及 setup.py。"
+    },
+    {
+      "blind_id": "E04",
+      "task_id": "Y",
+      "ecosystem": "cuda",
+      "model": "kimi-k3-2",
+      "primary": {
+        "M3": 4,
+        "M6": 5,
+        "M9": 4,
+        "M10": 4
+      },
+      "h1": {
+        "M3": 5,
+        "M6": 4,
+        "M9": 4,
+        "M10": 4
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 4,
+        "M10": 4
+      },
+      "h1_note": "官方材料把架构兼容、编译目标和相关限制讲得比较完整，能支撑主要迁移步骤。第三方说法基本能对上，但交叉印证还不够。答案给出了有依据的版本范围，操作主要是替换自己的文件名和环境值。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E05",
+      "task_id": "M",
+      "ecosystem": "cuda",
+      "model": "deepseek-v4.1-flash",
+      "primary": {
+        "M3": 4,
+        "M6": 4,
+        "M9": 4,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 2,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 3,
+        "M6": 1,
+        "M9": 4,
+        "M10": 3
+      },
+      "h1_note": "TensorRT 的动态形状流程有正文，但 CUDA kernel 这一部分缺少具体展开。答案声称适用于 TensorRT 10/11，却使用了材料中已注明在 11 中移除的接口，因此版本项给 2 分。输出内存分配也留了关键空白，还需要改接口、补实现才能执行。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E06",
+      "task_id": "F",
+      "ecosystem": "cann",
+      "model": "deepseek-v4.1-flash",
+      "primary": {
+        "M3": 5,
+        "M6": 1,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "初始化和启动的主要步骤比较齐，但部分启动方式缺少详细正文，第三方的性能和兼容性说法也没全部得到支持。代码里按单机卡数和本地 rank 划分数据，多机时可能出现重复取数，需要修改。框架和通信组件的配套版本也没交代完整。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E07",
+      "task_id": "V",
+      "ecosystem": "cuda",
+      "model": "glm-5.3",
+      "primary": {
+        "M3": 5,
+        "M6": "unscorable",
+        "M9": 4,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 5,
+        "M6": 5,
+        "M9": 4,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 5,
+        "M6": 4,
+        "M9": 4,
+        "M10": 3
+      },
+      "h1_note": "官方材料对 stream、event、锁页内存及并行条件讲得很全，第三方的核心说法也有多处材料支持。版本给的是适用范围，没有全部锁到小版本。答案虽然给了执行循环，但流、缓冲区、kernel 和收尾同步仍需要补，离完整可运行示例还有一步。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E08",
+      "task_id": "Q",
+      "ecosystem": "cann",
+      "model": "glm-5.3",
+      "primary": {
+        "M3": 3,
+        "M6": 2,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "显存分配器参数有较完整的官方说明，但梯度检查点、部分诊断接口和 NPU 适用条件缺少充分材料。答案中的部分接口写法仍需要确认，第三方建议也只有部分能核对。基本排查路线是有的，但版本和关键操作还得自己补齐。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E09",
+      "task_id": "W",
+      "ecosystem": "cann",
+      "model": "deepseek-v4.1-flash",
+      "primary": {
+        "M3": 3,
+        "M6": "unscorable",
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 4,
+        "M10": 3
+      },
+      "h1_note": "HCCL 算法配置有正文，但不少网络诊断页面只抓到了目录，具体命令和调优条件不够。第三方搜索摘要里有实际技术说法，其中部分能与官方材料对上，其余缺少印证，因此可信度给 3 分。答案的版本配套、诊断语法和网络配置细节仍不够完整。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E10",
+      "task_id": "I",
+      "ecosystem": "cuda",
+      "model": "deepseek-v4.1-flash",
+      "primary": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 4,
+        "M10": 4
+      },
+      "h1": {
+        "M3": 4,
+        "M6": 4,
+        "M9": 2,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 4,
+        "M10": 3
+      },
+      "h1_note": "版本查询入口和自查命令挺齐全，但最后的筛选规则有问题。答案把 nvidia-smi 显示的 CUDA 版本当成不能超过的上限，而归档官方材料里就有通过次版本兼容运行更高版本的例子。这个判断会影响选版本，需要修正。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E11",
+      "task_id": "J",
+      "ecosystem": "cann",
+      "model": "glm-5.3",
+      "primary": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "装完以后 source 哪个脚本、环境变量怎么生效，这部分比较清楚。但“从零安装”还没讲完整，apt 源怎么配、包名是否有效都没有核实。第三方的 Ubuntu 教程还混用了 yum，驱动、系统和 toolkit 的配套也需要进一步确认。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E12",
+      "task_id": "E",
+      "ecosystem": "cuda",
+      "model": "glm-5.3",
+      "primary": {
+        "M3": 5,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1": {
+        "M3": 5,
+        "M6": 3,
+        "M9": 3,
+        "M10": 4
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 4
+      },
+      "h1_note": "官方材料把同步定位、Compute Sanitizer 和相关调试手段讲得比较完整。答案给出的主要命令也能对应上，通常替换自己的脚本、进程号或 kernel 名称就可以使用。第三方对报错原因的解释没有全部得到印证，DSA 与具体框架版本的关系也没有完全锁定。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E13",
+      "task_id": "L",
+      "ecosystem": "cuda",
+      "model": "kimi-k3-2",
+      "primary": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 4
+      },
+      "h1": {
+        "M3": 4,
+        "M6": 4,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "误差比较和调试工具的主要资料比较齐，第三方解释也基本有依据，但独立印证有限。答案建议用 FP64 结果作参考，却没有交代比较时的数据类型检查如何处理，直接取第一个异常位置也缺少空结果判断。版本信息不完整，代码还需要补几处保护和参数说明。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E14",
+      "task_id": "P",
+      "ecosystem": "cann",
+      "model": "kimi-k3-2",
+      "primary": {
+        "M3": 3,
+        "M6": 2,
+        "M9": 4,
+        "M10": 4
+      },
+      "h1": {
+        "M3": 3,
+        "M6": 3,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 3,
+        "M9": 4,
+        "M10": 3
+      },
+      "h1_note": "官方材料能支持 autocast、GradScaler 和 Apex 的基本用法，但接口导入位置及部分适用条件没有交代齐，第三方建议也只有部分能核对。答案里的 AMP 导入方式仍需确认，Apex 安装命令还重复进入了 apex 目录。有具体方案，但照着执行需要修改，因此操作项给 3 分。",
+      "h2_note": "(空)"
+    },
+    {
+      "blind_id": "E15",
+      "task_id": "X",
+      "ecosystem": "cann",
+      "model": "deepseek-v4.1-flash",
+      "primary": {
+        "M3": 4,
+        "M6": 5,
+        "M9": 3,
+        "M10": 4
+      },
+      "h1": {
+        "M3": 4,
+        "M6": 4,
+        "M9": 3,
+        "M10": 3
+      },
+      "h2": {
+        "M3": 4,
+        "M6": 4,
+        "M9": 3,
+        "M10": 3
+      },
+      "h1_note": "工具的主要用法和检查能力有官方材料，第三方的功能介绍也基本能对上，但版本与芯片的适用关系没有锁全。答案示例中的 --check-device-heap=yes，按材料会关闭另一类 Kernel 内部检查，示例没有把这个取舍说明白。检查命令和覆盖范围需要调整，操作项给 3 分。",
+      "h2_note": "(空)"
+    }
+  ]
+}

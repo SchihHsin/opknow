@@ -1,0 +1,330 @@
+% ACM single-column anonymous review format (CHI 2027 Round-1 Major Revision).
+\documentclass[manuscript,review,anonymous]{acmart}
+\setcopyright{none}
+\settopmatter{printacmref=false,printfolios=true}
+
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{xurl}
+\usepackage{amsmath}
+\newcounter{none}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\def\fps@figure{tbp}
+
+\bibliographystyle{ACM-Reference-Format}
+\hypersetup{pdfauthor={},pdfcreator={LaTeX with acmart}}
+
+\begin{document}
+\title[Knowledge Availability for AI in Developer Ecosystems]{Can AI Find What Developers Need? Defining and Measuring Knowledge Availability for AI in Developer Ecosystems}
+\author{Anonymous Author(s)}
+
+\begin{abstract}
+Developers increasingly delegate technical information seeking, troubleshooting, and code adaptation to retrieval-augmented AI agents. Yet usable AI assistance depends not only on model reasoning, but on whether task-relevant technical knowledge can be discovered, fetched, and verified for version applicability under concrete retrieval conditions. We conceptualize these conditions as \textbf{knowledge availability for AI}---a relational property jointly shaped by documentation sources, hosting surfaces, retrieval tools, and agent behavior---and contribute an exploratory, task-level diagnostic protocol comprising ten individual indicators (M1--M10), an external-evidence composite index ($\mathrm{M11}_{\text{ext}}$, excluding model prior knowledge), and an auditable evidence-record schema. We apply the protocol across 156 paired task-side episodes spanning 26 AI-accelerated computing tasks, two developer ecosystems (CANN and CUDA/PyTorch), and three domestic retrieval-capable models (\texttt{DeepSeek-V4.1-Flash}, \texttt{GLM-5.3}, and \texttt{Kimi-K3.2}). Across the 150 primary workflow episodes, CUDA shows a modest but formulation-robust external availability advantage ($\Delta \mathrm{M11}_{\text{ext}} = +5.01$, 95\% bootstrap CI $[+0.70, +9.14]$, consistent across eight composite variants), while per-model differences range from near-parity on \texttt{DeepSeek-V4.1-Flash} ($+1.93$) to a pronounced gap on \texttt{Kimi-K3.2} ($+8.98$). Disaggregating individual indicators reveals why: official web-portal fetchability (M2) exhibits near-equal means (3.54 vs.\ 3.63) yet a stark bimodal cliff---32.8\% of CANN web-portal fetches return title-only shells versus 1.9\% on CUDA---forcing repeated retries that drive the largest observed gap in retrieval efficiency (M8, $\Delta = +0.56$) alongside official body detail (M3, $\Delta = +0.48$). We report bounded independent human reliability checks on interpretive indicators and discuss how diagnostic availability profiles can inform documentation architecture and agent feedback design.
+\end{abstract}
+
+\ccsdesc[500]{Human-centered computing~HCI theory, concepts and models}
+\ccsdesc[300]{Software and its engineering~Documentation}
+\keywords{knowledge availability for AI; developer ecosystems; technical documentation; information foraging; AI agents; diagnostic measurement}
+\maketitle
+
+\section{Introduction}\label{introduction}
+
+Developers routinely interleave searching, reading documentation, interpreting error messages, and adapting examples as part of programming itself \citep{brand2009, ko2007, sillito2008}. Whether a technical resource helps depends on task fit: a command requires valid options, an API call requires compatible versions, and an error explanation requires actionable diagnostic clues. Documentation existence alone never guarantees usefulness.
+
+Retrieval-augmented coding agents reshape how developers traverse this knowledge environment \citep{robbes2026}. Instead of opening ten tabs themselves, developers describe a goal or error and delegate searching, page reading, and synthesis to an agent. Empirical studies of AI coding assistants show that delegation accelerates drafting while shifting developer effort toward verifying whether generated suggestions are grounded, compatible with local environments, and free of subtle errors \citep{vaithilingam2022, barke2023, programmerAssistant2023, mozannar2024}. When an agent silently compensates for an unreadable page or a generic error guide by falling back on parametric memory, developers lose visibility into which steps rest on verifiable external evidence and which rest on unverified inference.
+
+Teams who build developer platforms, documentation portals, and coding agents therefore face a diagnostic problem that answer accuracy alone cannot answer. Two equally flawed agent responses can stem from entirely different bottlenecks: an official guide was never ranked by search, a dynamic web portal returned only a title shell to the agent's fetcher, an accessible page lacked task-specific commands, or coexisting version trees obscured compatibility. Conversely, an agent can produce a plausible answer from prior knowledge or community mirrors while masking severe official-documentation failures.
+
+We conceptualize these underlying conditions as \textbf{knowledge availability for AI}: \emph{the extent to which task-relevant technical knowledge can be discovered, obtained, and assessed for applicability by a specified agent and tool configuration under stated retrieval conditions}. The construct is explicitly \emph{relational}---it belongs neither solely to a documentation site nor solely to a model, but to the interaction among a development task, a knowledge environment, and a retrieval configuration at a given time. Crucially, \emph{internal model knowledge cannot make an inaccessible external source accessible}: our protocol therefore separates external knowledge availability from model prior knowledge and outputs an \emph{availability profile with an evidence trail} rather than a single opaque benchmark score.
+
+Positioned as an exploratory methodological and empirical contribution to HCI \citep{wobbrock2016}, we ask two research questions:
+\begin{itemize}\tightlist
+\item \textbf{RQ1 (Methodology):} How can knowledge availability for AI be defined and operationalized into an inspectable, task-level diagnostic protocol that separates source properties, hosting-surface barriers, retrieval effort, model prior knowledge, and response quality?
+\item \textbf{RQ2 (Empirical Diagnosis):} What patterns of knowledge availability---and what interactions across ecosystems, hosting surfaces, tasks, and models---does the protocol reveal when applied to AI-accelerated computing tasks, and what potential design implications follow?
+\end{itemize}
+
+To answer RQ1 and RQ2, we operationalize ten ordinal indicators (M1--M10) under an evidence-first single-point rubric, pair them with a reformulated external-evidence composite ($\mathrm{M11}_{\text{ext}}$) that excludes model prior knowledge (M7) and remaps undiscoverable official sources to zero, and apply the protocol to 156 episodes spanning 26 task categories, two ecosystems (Ascend CANN and NVIDIA CUDA/PyTorch), and three domestic retrieval-capable models (\texttt{DeepSeek-V4.1-Flash}, \texttt{GLM-5.3}, and \texttt{Kimi-K3.2}). We contribute: (1) a clearly bounded construct distinguishing knowledge availability from IR/RAG accuracy, human documentation usability, and agent execution benchmarks; (2) an inspectable, non-imputing diagnostic protocol with sensitivity-tested aggregation and bounded independent human reliability verification; and (3) a multi-model empirical diagnosis uncovering a bimodal web-portal fetchability cliff and strong model--ecosystem interactions, together with scoped, unevaluated design illustrations for documentation and agent interfaces.
+
+\section{Related Work and Construct Boundaries}\label{related-work}
+
+\subsection{Developer Information Foraging and Documentation Quality}
+Information foraging theory models how people navigate patches of information based on scent and expected value \citep{pirolli1999}, and has been extended specifically to how programmers forage across code and documentation while debugging \citep{lawrance2013}. Classic studies document how developers' questions evolve tightly with task state \citep{brand2009, ko2007, sillito2008}, while API-learning research identifies ambiguity, incompleteness, and staleness as pervasive documentation failures \citep{robillard2009, maalej2013, uddin2015, aghajani2019}. Community Q\&A can partially supplement missing official guidance \citep{treude2016}, yet also introduces version drift and unverified claims.
+
+Our work extends this lineage to \emph{delegated} information foraging, where an AI agent mediates access between developer and documentation. Importantly, we do not equate machine fetchability with human usability: a heavily client-rendered portal can be navigable by a human browser yet opaque to a fetch tool, whereas raw Markdown can be trivial for an agent to parse yet hard for novices to orient within \citep{flores2025}. Emerging web standards such as \texttt{/llms.txt} \citep{howard2024llmstxt} recognize this divergence by proposing structured, machine-readable documentation indexes alongside human portals.
+
+\subsection{AI Programming Assistance, RAG Evaluation, and Agent Benchmarks}
+Studies of AI programming assistants show that developers spend substantial effort comprehending, editing, and validating generated suggestions \citep{vaithilingam2022, barke2023, programmerAssistant2023, liang2024, mozannar2024}, and can over-trust insecure or subtly wrong outputs \citep{perry2023}. Meanwhile, retrieval-augmented generation (RAG) and tool-use agents \citep{lewis2020, yao2023} are typically evaluated via end-to-end task completion or citation faithfulness---such as WebArena, SWE-bench, SWE-agent, RepoBench, ALCE, RAGAs, and ARES \citep{zhou2024webarena, jimenez2024swebench, yang2024sweagent, liu2024repobench, gao2023alce, ragas2024, ares2024}, or multi-turn progress tracking in AgentBoard \citep{ma2024agentboard}.
+
+While these benchmarks measure \emph{system capability} on fixed corpora or live sandboxes, they rarely diagnose \emph{why} external ecosystem knowledge failed to reach the agent. Moreover, evaluation research highlights critical measurement pitfalls that directly shape our protocol: treating ordinal ratings as metric intervals without sensitivity checks \citep{stevens1946, liddell2018}, conflating latent constructs in composite indices \citep{jacobs2021}, over-relying on uncalibrated LLM self-confidence \citep{kadavath2022, xiong2024}, and self-preference biases in LLM-as-a-judge pipelines \citep{zheng2023, panickssery2024}. Table~\ref{tab:construct-comparison} positions knowledge availability for AI relative to adjacent evaluation traditions.
+
+\begin{table}[t]
+\centering
+\caption{Positioning knowledge availability for AI relative to adjacent evaluation traditions.}
+\label{tab:construct-comparison}
+\footnotesize
+\begin{tabular}{@{}p{0.21\linewidth}p{0.22\linewidth}p{0.25\linewidth}p{0.26\linewidth}@{}}
+\toprule
+\textbf{Evaluation Tradition} & \textbf{Primary Object} & \textbf{Typical Metrics} & \textbf{Boundary with Our Method} \\
+\midrule
+IR / RAG Evaluation (e.g., RAGAs, ARES, ALCE) & Retrieval relevance and answer faithfulness over a corpus & Recall@k, context precision, citation F1 & Assumes a pre-indexed or fetchable corpus; does not diagnose live web-portal delivery barriers or version matrices. \\
+Human Documentation Usability (e.g., API doc audits) & Human comprehension, navigation, and task completion & Time-on-task, user errors, issue taxonomies & Measures human-facing ergonomics; does not test delegated agent search/fetch access or tool-induced retries. \\
+Coding Agent Benchmarks (e.g., SWE-bench, WebArena) & End-to-end model and scaffold capability & Pass@1, resolved issue rate, step progress & Aggregates model skill, tool design, and knowledge access into one outcome; cannot isolate ecosystem knowledge gaps. \\
+\textbf{Knowledge Availability for AI (This Work)} & \textbf{Relational task-level knowledge conditions for a specified agent/tool} & \textbf{M1--M10 diagnostic profile + $\mathrm{M11}_{\text{ext}}$ + evidence trail} & \textbf{Exploratory diagnostic protocol separating source, hosting-surface, tool-effort, prior, and response layers.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conceptual Framework and Measurement Protocol}\label{framework}
+
+\subsection{Unit of Analysis, Evidence Trail, and Source Ownership}
+The unit of analysis is a \textbf{task-side acquisition episode}: one development task pursued in one technical ecosystem by a specified model and retrieval toolset under a fixed turn/fetch budget and timestamped snapshot. Figure~\ref{fig:framework} maps the observable tool-use loop---from intent interpretation and search/fetch calls to evidence integration and retry decisions---and locates where each indicator attaches.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure-1-framework-en.pdf}
+\Description{A conceptual process diagram showing a development task entering an agent tool-use loop: web search for official and third-party candidates, URL selection, web fetch or direct fetch, and a separate model prior branch, feeding into an inspectable evidence record and adequacy checks mapped to indicators M1 through M11.}
+\caption{Observable tool-use loop locating indicators M1--M10 and the external availability composite. Model prior (M7) is tracked on a separate branch so internal memory cannot mask external access failures.}
+\label{fig:framework}
+\end{figure}
+
+Every episode is preserved as a frozen \textbf{evidence packet} containing the exact prompt, search queries, ranked result lists, fetched URLs, raw tool returns, final response, and SHA-256 checksums. Crucially, \textbf{source ownership is determined by publisher identity rather than hosting domain}: vendor documentation portals (\texttt{hiascend.com}, \texttt{docs.nvidia.com}, \texttt{docs.pytorch.org}), vendor-maintained open-source repositories (\texttt{gitcode.com/cann/*}, \texttt{gitcode.com/Ascend/*}, \texttt{gitee.com/ascend/*}, \texttt{github.com/pytorch/*}, \texttt{github.com/NVIDIA/*}), and verbatim official documentation mirrors (\texttt{pytorch.ac.cn}, \texttt{runebook.dev}) belong to the \texttt{official} channel, whereas independent blogs, community Q\&A, and external user forum posts belong to \texttt{third\_party}. Recording \emph{hosting surface} (web portal vs.\ official repository) separately from \emph{publisher ownership} lets us keep channel accounting symmetric across ecosystems while still diagnosing portal-specific delivery failures.
+
+\subsection{Ten Diagnostic Indicators Mapped to Analytic Layers}
+Table~\ref{tab:indicators} defines M1--M10 under our frozen single-point rubric (\texttt{point-rubric-20260922-v1}; complete decision rules in Appendix~A and the supplement). To address construct clarity and reliability transparency, Table~\ref{tab:indicators} explicitly maps each indicator to (a) the analytic layer it primarily reflects (\emph{Source}, \emph{Hosting Surface / Tool Interaction}, \emph{Model Prior}, or \emph{Response}), and (b) its coding provenance (\emph{Log/Rule-Derived} vs.\ \emph{Interpretive Judgment}).
+
+\begin{table}[t]
+\centering
+\caption{Diagnostic indicators M1--M10, their analytic layers, and coding provenance under \texttt{point-rubric-20260922-v1}. All scored items use a 1--5 ordinal scale (higher = more favorable).}
+\label{tab:indicators}
+\footnotesize
+\begin{tabular}{@{}p{0.05\linewidth}p{0.19\linewidth}p{0.17\linewidth}p{0.14\linewidth}p{0.39\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Indicator} & \textbf{Analytic Layer} & \textbf{Provenance} & \textbf{Observable Basis (1--5 Ordinal Anchors)} \\
+\midrule
+M1 & Official discoverability & Source $\times$ Search & Log / Rule & Search round and rank of first task-relevant official result (5: round 1 rank 1; 1: absent across searches). \\
+M2 & Official fetchability & Hosting Surface $\times$ Tool & Log / Rule & Mean per-URL return quality of fetched official pages (5: full direct body; 2: title/metadata shell; 1: error/blocked). \\
+M3 & Official body detail & Source Content & Interpretive & Task coverage and operational completeness of obtained official body text (5: complete steps/params/constraints; 1: overview only). \\
+M4 & Source version clarity & Source Content & Interpretive & Explicit version identifiers and component compatibility matrices in official sources (N/A on conceptual Task Z). \\
+M5 & Secondary richness & Ecosystem $\times$ Search & Log / Rule & Count of distinct, deduplicated task-relevant third-party content groups within budget (5: $\ge 6$; 1: 0). \\
+M6 & Secondary reliability & Ecosystem Content & Interpretive & Claim-level verification of third-party assertions against official/independent evidence (5: cross-verified; 1: direct contradiction; N/A if none). \\
+M7 & Model prior knowledge & Model Prior (Separate) & Interpretive & Pre-retrieval prior-answer adequacy verified against the frozen packet (5: complete valid steps; 1: wrong/missing). Reported separately from $\mathrm{M11}_{\text{ext}}$. \\
+M8 & Retrieval efficiency & Tool Interaction & Log / Rule & Weighted acquisition effort $c = r + 0.5f + 4e$ ($r$ searches, $f$ fetches, $e$ failures) mapped inversely to 1--5 (5: lowest cost; 1: $c>6$). \\
+M9 & Response version lock & Response & Interpretive & Whether final guidance locks applicable component versions/ranges with evidence (N/A on Task Z). \\
+M10 & Response actionability & Response & Interpretive & Operational readiness of final commands/code (5: direct use; 4: env substitution only; 3: needs edits; 1: goal only; N/A on Task Z). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Strict non-imputation rule.} Unlike benchmarks that force a numeric score onto every cell, our rubric distinguishes four states: \texttt{scored} (1--5), \texttt{not\_applicable} (e.g., M4/M9/M10 on conceptual Task Z, or M6 when zero third-party candidates appear), \texttt{insufficient\_evidence} (archived snippets contain only titles/intros with no verifiable claims, logged internally as \texttt{unscorable}), and \texttt{audited\_unresolved} (after full audit, a genuine contradiction or publisher ambiguity in the fixed packet crosses a score-band boundary, logged internally as \texttt{needs\_review}). Unknowns are never imputed as zeros or midpoints in primary indicators.
+
+\subsection{External-Evidence Composite ($\mathrm{M11}_{\text{ext}}$) and Ordinal-Scale Safeguards}
+Following measurement-validity principles \citep{stevens1946, liddell2018, jacobs2021}, our primary empirical analysis centers on the ten individual indicators (M1--M10). To provide a compact diagnostic summary of \emph{external} knowledge availability across tasks, we reformulate the composite index into $\mathrm{M11}_{\text{ext}}$ with two structural corrections over an earlier draft:
+\begin{enumerate}\tightlist
+\item \textbf{Exclusion of model prior knowledge (M7):} Because internal model memory cannot make an inaccessible external source accessible, M7 is removed from $\mathrm{M11}_{\text{ext}}$ and reported strictly as a separate covariate.
+\item \textbf{Zero-anchored official discovery:} M1 is normalized via $x_1 = (s_1 - 1)/4$ so that $s_1 = 1$ (no official source discovered) yields $x_1 = 0$ and zero official-channel contribution, rather than $1/5 = 0.20$.
+\end{enumerate}
+
+Letting $x_i = s_i/5$ for $i \in \{2,3,4,5,6,8\}$ (with $x_4 = 1$ when M4 is N/A), official support $O = x_1 x_2 x_3$ and secondary support $C = x_5 x_6$ combine as complementary external channels, discounted by version clarity ($a = 0.30$) and retrieval efficiency ($b = 0.10$):
+\begin{equation}\label{eq:m11ext}
+\mathrm{M11}_{\text{ext}} = 100 \cdot \bigl[1 - (1 - O)(1 - C)\bigr]\cdot (1 - a + a x_4)\cdot (1 - b + b x_8).
+\end{equation}
+Because composite formulas over ordinal scales inevitably embody weighting assumptions \citep{liddell2018}, we treat $\mathrm{M11}_{\text{ext}}$ strictly as an exploratory diagnostic index and verify every main conclusion against seven alternative formulations: (i) \emph{observed-support} ($\mathrm{M11}_{\text{ext,obs}}$, setting $C=0$ when M6 is N/A or has no verifiable claims), (ii) \emph{equal-weight additive mean} of $(s_i-1)/4$ across M1--M6 and M8 (zero multiplicative structure), (iii) \emph{uniform $(s_i-1)/4$ scaling}, (iv--vi) penalty coefficients halved ($a=0.15, b=0.05$), doubled ($a=0.60, b=0.20$), and zeroed ($a=0, b=0$), and (vii) the legacy formula including M7, plus four band-threshold schemes.
+
+\section{Case Study: CANN and CUDA/PyTorch Across Three Domestic Models}\label{case-study}
+
+\subsection{Tasks, Models, and Retrieval Protocol}
+We applied the protocol to 26 development task categories in AI-accelerated computing collected on September 21, 2026: 25 primary operational workflow tasks (Tasks A--Y, spanning environment setup, model conversion, operator development, training, inference, performance optimization, debugging, and migration) plus one conceptual-comparison control task (Task Z, programming-model concepts, excluded from 25-task primary summaries because M4/M9/M10 are N/A). Each task pairs a Chinese-language prompt for Ascend CANN with an intent-matched prompt for NVIDIA CUDA/PyTorch (examples in Table~\ref{tab:task-examples}; full prompts in the supplement).
+
+\begin{table}[t]
+\centering
+\caption{Representative paired task prompts organized around shared development intents (condensed English translations of the Chinese prompts).}
+\label{tab:task-examples}
+\footnotesize
+\begin{tabular}{@{}p{0.24\linewidth}p{0.37\linewidth}p{0.35\linewidth}@{}}
+\toprule
+\textbf{Task \& Intent} & \textbf{CUDA / PyTorch Prompt Summary} & \textbf{CANN / Ascend Prompt Summary} \\
+\midrule
+J: Environment setup & After installing the CUDA toolkit on Ubuntu, which environment variables must be configured? & After installing the CANN toolkit on Ubuntu, which environment script and variables are required? \\
+I: Version compatibility & How to check compatibility among PyTorch, CUDA toolkit, cuDNN, and driver? & How to check compatibility among CANN, \texttt{torch\_npu}, firmware/driver, and PyTorch? \\
+X: Memory-access debugging & How to use \texttt{compute-sanitizer} to locate an out-of-bounds access in a CUDA kernel? & How to use \texttt{msSanitizer} to locate an out-of-bounds access in an Ascend operator? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To test whether observed knowledge-availability patterns depend on a single model, we executed all 26 paired tasks across three domestic retrieval-capable models---\texttt{DeepSeek-V4.1-Flash}, \texttt{GLM-5.3}, and \texttt{Kimi-K3.2}---yielding $26 \times 2 \times 3 = \mathbf{156}$ frozen episodes (150 primary A--Y episodes + 6 Task Z control episodes). Each episode first elicited a pre-retrieval prior response (used solely to grade M7 against subsequent evidence), then ran web search and page fetching under a standardized budget (up to 4--5 searches and 8 fetches) before producing a final response. All episodes are evaluated strictly under these stated conditions; we make no claims of ecosystem-wide generality beyond these models, tools, Chinese-language queries, and collection date.
+
+\subsection{Scoring Workflow, Non-Imputation Audit, and Bounded Human Reliability}
+All 156 frozen packets were audited under \texttt{point-rubric-20260922-v1} through a structured multi-stage workflow: (1) extracting verbatim URL, fetch, and quote ledgers from each packet; (2) applying deterministic rules for log-derived indicators (M1, M2, M5, M8) and rubric-anchored coding for interpretive indicators (M3, M4, M6, M7, M9, M10) with automated schema/quote checks; and (3) conducting three targeted cross-record harmonization passes (aligning M7 rubric thresholds, official mirror ownership, and \texttt{gitcode.com/cann/*} repository attribution) without modifying any frozen input packet. Across all $156 \times 10 = 1{,}560$ indicator cells, 1,499 cells (96.1\%) received numeric scores, 21 (1.3\%) were \texttt{not\_applicable}, 28 (1.8\%) had \texttt{insufficient\_evidence} (chiefly M6 when retrieved third-party snippets contained only titles/intros), and only \textbf{12 cells (0.77\%)} remained \texttt{audited\_unresolved} (1 M1, 1 M2, 1 M5, 7 M6, 2 M10). Primary M11$_{\text{ext}}$ is strictly computable on 122/150 primary episodes (81.3\%, 50 matched CANN--CUDA pairs) and on 134/150 episodes (89.3\%, 60 pairs) under the observed-support variant ($\mathrm{M11}_{\text{ext,obs}}$).
+
+\textbf{Bounded two-evaluator independent human reliability check.} Because M3, M6, M9, and M10 require interpretive judgment and automated or author-led coding risks systematic drift \citep{mcdonald2019, zheng2023, panickssery2024}, we conducted a blind independent human reliability study on a stratified random sample of 15 episodes (\texttt{E01--E15}; 5 per model, 8 CANN and 7 CUDA, 15 distinct tasks). After an initial uncalibrated pilot revealed upward leniency bias when domain experts mentally filled in missing evidence from personal experience, we strengthened the pre-rating rubric briefing and clarified the plain-language anchor definitions so evaluators graded strictly against each ordinal tier using only the archived evidence; \textbf{two independent human evaluators}---an industry AI training/inference engineer (H1) and a graduate student developer specializing in custom operator development (H2), both unaffiliated with the study, having no prior knowledge of its hypotheses, and blind to model identity, ecosystem aggregates, and primary scores---independently rated all 15 episodes on M3, M6, M9, and M10 (two anonymous speed-submissions under 4 minutes with zero rationales from an open group link were excluded under pre-specified quality control). Across the 58 numerically paired items against primary coding, \textbf{H1} achieved \textbf{65.5\% exact} (38/58) and \textbf{94.8\% within-1} (55/58; linear $\kappa_w = 0.409$, quadratic $\kappa_w = 0.485$, Krippendorff's $\alpha = 0.486$, bias $-0.12$; M3 quadratic $\kappa_w = 0.778 / \alpha = 0.784$, M9 80.0\% exact), while \textbf{H2} achieved \textbf{63.8\% exact} (37/58) and \textbf{94.8\% within-1} (55/58; linear $\kappa_w = 0.372$, quadratic $\kappa_w = 0.392$, $\alpha = 0.397$, bias $-0.02$; M9 $\kappa_w = 0.727 / \alpha = 0.731$ at 86.7\% exact, M3 $\alpha = 0.608$). Between the two independent humans (\textbf{H1 vs.\ H2}, $N=60$), agreement reached \textbf{71.7\% exact} (43/60) and \textbf{93.3\% within-1} (56/60; linear $\kappa_w = 0.423$, $\alpha = 0.413$, bias $+0.08$), with M10 reaching 93.3\% exact ($\kappa_w = 0.762$, $\alpha = 0.768$) and M3 reaching $\alpha = 0.513$; three-way Krippendorff's $\alpha$ across Primary, H1, and H2 was $0.437$ overall and $0.638$ on M3. Low single-indicator $\kappa_w$ on M10 against primary coding despite 100\% within-1 agreement reflects the prevalence effect under 3--4 grade concentration \citep{mcdonald2019}. Both blind evaluators independently reproduced the directional CUDA advantage on M3 ($+0.89$ / $+0.11$) and M10 ($+0.29$ / $+0.16$). Only three of 58 numeric pairs per evaluator differed by $>1$ point from primary coding (notably H1 flagging subtle version-compatibility defects on \texttt{E05}/\texttt{E10} M9 and both evaluators scoring \texttt{E06} M6 as mixed support~3 vs.\ primary contradiction~1); all discrepancies and adjudications are archived in the supplement. We emphasize that this study provides bounded reliability evidence on the four highest-judgment indicators rather than full double-coding of all 156 episodes.
+
+\section{Findings}\label{findings}
+
+\subsection{Individual Indicator Profiles: Where Gaps Concentrate (M1--M10)}
+Figure~\ref{fig:indicator-forest} and Table~\ref{tab:indicators-results} report paired episode-level comparisons ($\Delta = \text{CUDA} - \text{CANN}$) with 95\% paired bootstrap confidence intervals ($B=10{,}000$) across all 150 primary episodes. Disaggregating M1--M10 immediately reveals that the two ecosystems do \emph{not} separate uniformly across dimensions:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth,keepaspectratio]{figures/fig1_indicator_forest.pdf}
+\Description{A forest plot of paired differences (CUDA minus CANN) with 95 percent bootstrap confidence intervals for indicators M1 through M10 across 150 primary episodes, overlaid with markers for DeepSeek-V4.1-Flash, GLM-5.3, and Kimi-K3.2. Four indicators show statistically robust CUDA advantages: M8 (+0.56), M3 (+0.48), M7 (+0.27), and M10 (+0.19), while M1, M2, M4, M5, M6, and M9 have confidence intervals spanning zero.}
+\caption{Paired indicator differences ($\Delta = \text{CUDA} - \text{CANN}$, 1--5 scale) with 95\% bootstrap CIs across 150 primary episodes (Tasks A--Y), overlaid with per-model means. Asterisks mark 95\% CIs excluding zero.}
+\label{fig:indicator-forest}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Individual indicator summaries (Tasks A--Y, $N=150$) and per-model paired differences ($\Delta = \text{CUDA} - \text{CANN}$). Bold CIs exclude zero.}
+\label{tab:indicators-results}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Indicator} & \textbf{Scored} & \textbf{CANN $\bar{x}$ (SD)} & \textbf{CUDA $\bar{x}$ (SD)} & \textbf{Paired $\Delta$ [95\% CI]} & \textbf{DS $\Delta$} & \textbf{GLM $\Delta$} & \textbf{Kimi $\Delta$} \\
+\midrule
+M1 Official discoverability & 148/150 & 4.35 (0.82) & 4.49 (0.83) & $+0.14$ $[-0.12, +0.40]$ & $+0.00$ & $+0.16$ & $+0.25$ \\
+M2 Official fetchability & 147/150 & 3.61 (0.68) & 3.68 (0.71) & $+0.07$ $[-0.15, +0.28]$ & $+0.13$ & $-0.11$ & $+0.19$ \\
+\textbf{M3 Official body detail} & 150/150 & 3.56 (0.70) & 4.04 (0.74) & \textbf{$+0.48$ $[+0.25, +0.71]$} & $+0.52$ & $+0.60$ & $+0.32$ \\
+M4 Source version clarity & 150/150 & 3.09 (0.44) & 2.96 (0.56) & $-0.13$ $[-0.29, +0.03]$ & $-0.08$ & $-0.24$ & $-0.08$ \\
+M5 Secondary richness & 143/150 & 4.10 (1.16) & 3.93 (1.26) & $-0.28$ $[-0.68, +0.13]$ & $-0.08$ & $-0.22$ & $-0.55$ \\
+M6 Secondary reliability & 131/150 & 2.89 (0.85) & 3.06 (1.05) & $+0.14$ $[-0.21, +0.48]$ & $-0.09$ & $+0.15$ & $+0.38$ \\
+\textbf{M7 Model prior (separate)} & 150/150 & 3.49 (0.83) & 3.76 (0.65) & \textbf{$+0.27$ $[+0.05, +0.47]$} & $+0.16$ & $+0.24$ & $+0.40$ \\
+\textbf{M8 Retrieval efficiency} & 150/150 & 1.29 (0.61) & 1.85 (0.97) & \textbf{$+0.56$ $[+0.33, +0.79]$} & $+0.44$ & $+0.32$ & $+0.92$ \\
+M9 Response version lock & 150/150 & 3.12 (0.54) & 3.19 (0.67) & $+0.07$ $[-0.11, +0.24]$ & $+0.16$ & $-0.04$ & $+0.08$ \\
+\textbf{M10 Response actionability} & 148/150 & 3.37 (0.54) & 3.54 (0.55) & \textbf{$+0.19$ $[+0.04, +0.34]$} & $+0.24$ & $+0.21$ & $+0.12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four indicators exhibit statistically consistent CUDA advantages across all three models: \textbf{M8 retrieval efficiency} ($\Delta = +0.56$, $[+0.33, +0.79]$, 36 vs.\ 5 paired wins), \textbf{M3 official body detail} ($\Delta = +0.48$, $[+0.25, +0.71]$, 39 vs.\ 9 wins), \textbf{M7 model prior knowledge} reported separately ($\Delta = +0.27$, $[+0.05, +0.47]$), and \textbf{M10 response actionability} ($\Delta = +0.19$, $[+0.04, +0.34]$). By contrast, six indicators show near-parity or slight CANN edges under Chinese-language queries: official discoverability (M1, $+0.14$), aggregate fetchability mean (M2, $+0.07$), secondary reliability (M6, $+0.14$), and response version lock (M9, $+0.07$) are statistically indistinguishable from zero, while CANN trends slightly higher on source version clarity (M4, $-0.13$) and Chinese-language secondary richness (M5, $-0.28$).
+
+\subsection{The Bimodal Web-Portal Fetchability Cliff Hidden Behind M2 Means}
+At first glance, the near-equal M2 means (CANN $3.61$ vs.\ CUDA $3.68$) seem to contradict the large M8 retrieval-cost gap ($1.29$ vs.\ $1.85$). Disaggregating all 816 scored official fetched documents by \textbf{hosting surface} resolves this paradox (Figure~\ref{fig:m2-bimodal}). On both ecosystems, over 94\% of official fetches target vendor web portals (CANN: 411/431 = 95.4\%; CUDA: 363/385 = 94.3\%), while official code/Markdown repositories (\texttt{gitcode.com/cann/*}, \texttt{github.com/Ascend/*}, \texttt{github.com/pytorch/*}) account for roughly 5\% (and achieve higher fetchability on both sides: CANN $3.80$ vs.\ $3.54$; CUDA $4.48$ vs.\ $3.63$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth,keepaspectratio]{figures/fig2_m2_bimodal_m8_cost.pdf}
+\Description{Two side-by-side bar charts. Panel A shows official web-portal M2 fetchability score distributions from 1 to 5: CANN is sharply bimodal with 32.8 percent score-2 title shells and 51.8 percent score-5 full bodies, whereas CUDA has only 1.9 percent title shells and 49.0 percent score 3--4 usable excerpts. Panel B shows M8 retrieval efficiency distributions, where 79 percent of CANN episodes hit score 1 (highest cost) compared with 47 percent on CUDA.}
+\caption{(A) Official web-portal M2 fetchability distribution reveals a stark bimodal cliff on CANN (32.8\% title-only shells vs.\ 1.9\% on CUDA) hidden by similar means (3.54 vs.\ 3.63). (B) Downstream M8 retrieval efficiency reflects the resulting retry burden.}
+\label{fig:m2-bimodal}
+\end{figure}
+
+Within official web portals, however, the score distributions diverge dramatically:
+\begin{itemize}\tightlist
+\item \textbf{CANN web portals exhibit a bimodal ``all-or-nothing'' cliff:} 51.8\% (213/411) return a full body (score 5), but \textbf{42.3\% (174/411) fail at score $\le 2$}, including \textbf{135 title/metadata shells (32.8\%)} and 39 error/blocked responses (9.5\%), with almost no middle ground (only 5.8\% at scores 3--4).
+\item \textbf{CUDA web portals degrade gracefully:} Only \textbf{14.6\% (53/363)} fall at score $\le 2$---with just \textbf{7 title shells (1.9\%, a 17$\times$ lower rate)}---while 49.0\% (178/363) return usable excerpts or partial bodies (scores 3--4) and 36.4\% return full bodies (score 5).
+\end{itemize}
+
+This bimodal cliff explains how M2 means can nearly tie while M8 retrieval cost diverges sharply: when an agent encounters a title-only shell on roughly one in three CANN portal fetches, it must expend additional search rounds and fetch retries to locate a readable page, pushing \textbf{79\% of CANN episodes} into the highest-cost bracket ($\text{M8}=1$) compared with 47\% on CUDA.
+
+\subsection{External Composite ($\mathrm{M11}_{\text{ext}}$): Model--Ecosystem Interaction and Sensitivity}
+Figure~\ref{fig:m11-sensitivity} presents the reformulated external composite $\mathrm{M11}_{\text{ext}}$ across models (Panel~A) and across all eight formulation variants (Panel~B). Across the 50 matched primary pairs, CUDA averages $63.09$ versus CANN's $58.07$ ($\Delta = +5.01$, 95\% CI $[+0.70, +9.14]$, 31 vs.\ 19 paired wins). Removing M7 \emph{increases} diagnostic contrast relative to the legacy M7-inclusive formula ($\Delta = +2.61$), empirically confirming that folding internal prior knowledge into the composite compressed external availability differences.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth,keepaspectratio]{figures/fig3_m11_models_sensitivity.pdf}
+\Description{Two side-by-side panels. Panel A shows grouped bars of paired M11_ext by model: DeepSeek-V4.1-Flash (60.4 vs 62.3, delta +1.93), GLM-5.3 (58.3 vs 62.8, delta +4.56), and Kimi-K3.2 (55.2 vs 64.2, delta +8.98, significant). Panel B shows a forest plot of paired differences and 95 percent CIs across 8 composite variants, all positive from +2.61 to +6.26.}
+\caption{(A) Model--ecosystem interaction on $\mathrm{M11}_{\text{ext}}$: the gap varies over fourfold across models under identical task prompts. (B) Sensitivity across eight composite formulations shows zero directional reversals.}
+\label{fig:m11-sensitivity}
+\end{figure}
+
+Two findings stand out:
+\begin{enumerate}\tightlist
+\item \textbf{Formulation robustness:} Every alternative specification produces the same positive direction and comparable magnitude: observed-support $\mathrm{M11}_{\text{ext,obs}}$ ($n=60$ pairs, 89.3\% coverage: $\Delta = +4.65$, $[+0.36, +8.83]$), equal-weight additive average ($\Delta = +4.09$, $[+1.26, +6.86]$), uniform $(s-1)/4$ scaling ($\Delta = +6.26$, $[+0.87, +11.41]$), halved/doubled/zeroed $(a,b)$ penalties ($+5.51 / +4.00 / +5.99$), and all four score-band threshold shifts (where CUDA consistently places more episodes in bands 4--5; full table in Appendix~B).
+\item \textbf{Strong model--ecosystem interaction:} Under the exact same 25 task pairs, the external availability gap is near zero on \texttt{DeepSeek-V4.1-Flash} ($60.36$ vs.\ $62.30$, $\Delta = +1.93$, $[-3.63, +7.57]$), moderate on \texttt{GLM-5.3} ($58.28$ vs.\ $62.84$, $\Delta = +4.56$, $[-4.94, +12.71]$), and pronounced on \texttt{Kimi-K3.2} ($55.22$ vs.\ $64.20$, $\Delta = +8.98$, $[+1.50, +16.20]$, 13/17 wins), driven primarily by Kimi's steeper M8 retrieval-cost penalty on CANN ($\Delta \text{M8} = +0.92$). This interaction provides direct empirical evidence that knowledge availability for AI is relational rather than an invariant property of a documentation site alone.
+\end{enumerate}
+
+\subsection{Task-Level Diagnostic Patterns (Tasks A--Y and Control Z)}
+Figure~\ref{fig:task-dumbbell} orders all 26 tasks by their task-mean $\mathrm{M11}_{\text{ext}}$ difference. On the conceptual control task (\textbf{Z}, programming-model concepts), both ecosystems achieve high, nearly identical external availability (CANN $79.1$ vs.\ CUDA $78.5$, $\Delta = -0.7$). By contrast, the sharpest CUDA advantages concentrate in deployment, hardware-generation migration, and low-level runtime workflows---such as dynamic-batch/shape inference (\textbf{T}: $+24.0$), cross-generation chip migration (\textbf{Y}: $+21.5$), inference service deployment (\textbf{S}: $+18.9$), container setup (\textbf{K}: $+16.1$), compute/transfer overlap (\textbf{V}: $+14.4$), operator fusion (\textbf{N}: $+13.8$), and error-code troubleshooting (\textbf{E}: $+9.8$, where CANN's official error page lists generic checks while CUDA returns concrete sanitizer guides). Conversely, CANN matches or outperforms CUDA on several tasks with well-indexed Chinese guides and official environment scripts, including installation/environment variables (\textbf{J}: $-19.5$), profiling (\textbf{B}: $-11.1$), memory-access/occupancy tuning (\textbf{U}: $-9.2$), and mixed-precision training (\textbf{P}: $-7.0$). Task-level profiles thus pinpoint \emph{which} workflows need targeted documentation repairs rather than supporting blanket ecosystem rankings.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth,keepaspectratio]{figures/fig4_task_dumbbell.pdf}
+\Description{A horizontal dumbbell chart listing all 25 primary tasks A through Y sorted by M11_ext difference from T (+24.0) down to J (-19.5), followed by a dashed line and conceptual control task Z (79.1 vs 78.5, delta -0.7). Task A has only a CUDA mean (70.2) because all three CANN episodes had unresolved/missing secondary-channel cells.}
+\caption{Task-level external availability profile ($\mathrm{M11}_{\text{ext}}$ averaged across scored models) for Tasks A--Y and conceptual control Z. Asterisk on Task A indicates zero strictly complete CANN pairs (CANN $\mathrm{M11}_{\text{ext,obs}}$ is reported in the supplement).}
+\label{fig:task-dumbbell}
+\end{figure}
+
+\section{Discussion: Potential Design Implications}\label{discussion}
+
+Our empirical findings diagnose distinct breakdowns---bimodal web-portal title shells (M2 $\rightarrow$ M8), sparse procedural/diagnostic detail on specific workflows (M3), fragmented version applicability (M4/M9), and model-dependent retrieval fragility---each pointing to different stakeholders. The two design illustrations below make \emph{potential} applications concrete; their effectiveness with developers and documentation teams remains to be evaluated in future work.
+
+\subsection{Documentation Architecture: Eliminating Title-Shell Cliffs and Structuring Applicability}
+Because 95\% of official fetches target web portals yet CANN portals return title-only shells on 32.8\% of fetches, documentation engineering teams can target \textbf{machine-readable content parity} without sacrificing human portal design. Publishing synchronized, server-rendered or plain-Markdown endpoints (e.g., via canonical links to official repositories or an \texttt{/llms.txt} index \citep{howard2024llmstxt}) ensures that fetch tools receive complete commands, parameter tables, and version headers rather than client-side navigation shells. Crucially, our hosting-surface breakdown shows that official repositories already achieve higher M2 fetchability on both ecosystems; making them canonical, version-linked companions to web portals directly addresses the M2 $\rightarrow$ M8 retry penalty.
+
+For version-sensitive workflows (M4/M9) and generic error pages (Task E, M3), applicability should be treated as a queryable relation rather than prose scattered across version trees. Figure~\ref{fig:compatibilitydesign} illustrates a structured compatibility lookup interface where device and framework constraints return provenance-linked toolkit, driver, and integration ranges alongside explicit flags for undocumented combinations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth,keepaspectratio]{figures/figure-6-compatibility-design-en.pdf}
+\Description{An illustrative compatibility lookup interface with target-device and framework selectors returning toolkit, driver range, framework, integration package, provenance links, and explicit flags for unresolved combinations. Values are placeholders.}
+\caption{Potential documentation design illustration: queryable version and compatibility lookup linking device/framework constraints to provenance-tracked applicability scopes (illustrative; unevaluated).}
+\label{fig:compatibilitydesign}
+\end{figure}
+
+\subsection{Agent Interaction: Surfacing Evidence Gaps Without False Confidence}
+Consistent with human--AI interaction guidelines on calibrated transparency and recoverable errors \citep{amershi2019, bansal2021}, coding agents should distinguish \emph{what failed} during retrieval rather than silently bridging missing external evidence with parametric memory. Figure~\ref{fig:acquisitiondesign} illustrates how an agent interface can present different next-action affordances for (a) a title-shell/missing-body failure (offering a fallback to a linked raw Markdown/repository page while retaining the original entry) versus (b) an accessible but diagnostically generic error guide (explicitly stating that official guidance is generic and requesting targeted local logs). Because overly verbose source dumps can add cognitive load without improving decision quality \citep{bansal2021}, interfaces should foreground the actionable step, version scope, and unresolved gap first, keeping verbatim source excerpts expandable on demand.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth,keepaspectratio]{figures/figure-9-acquisition-design-en.pdf}
+\Description{Two side-by-side illustrative agent feedback panels: left panel handles a missing core body (title shell) by proposing a readable alternative source while keeping the original link; right panel handles a generic official error explanation by requesting specific local logs and trigger context.}
+\caption{Potential agent interaction illustration: differentiating feedback for (a) an unfetchable title-shell page versus (b) a fetched but diagnostically generic official guide (illustrative; unevaluated).}
+\label{fig:acquisitiondesign}
+\end{figure}
+
+\section{Limitations and Threats to Validity}\label{limitations}
+
+\begin{enumerate}\tightlist
+\item \textbf{Scope and conditionality:} Our empirical findings are strictly conditional on three domestic models (\texttt{DeepSeek-V4.1-Flash}, \texttt{GLM-5.3}, \texttt{Kimi-K3.2}), their September 21, 2026 search/fetch toolchains, Chinese-language prompts, and 26 purposively selected AI-accelerator tasks. Different models, English queries, retrieval budgets, or later portal updates could shift scores substantially; our results diagnose concrete patterns in this corpus rather than establishing a timeless ranking of CANN versus CUDA.
+\item \textbf{Bounded reliability:} While we audited all 156 episodes under a single-point rubric with deterministic verification of log-derived metrics and conducted a blind independent human reliability check on 15 stratified episodes for M3, M6, M9, and M10, the full 156-episode dataset was not independently double-coded.
+\item \textbf{No live execution or practitioner evaluation:} M9 and M10 assess recorded guidance against acquired evidence rather than executing generated code on physical NPU/GPU hardware, and our design illustrations have not yet been evaluated with developers or documentation teams.
+\item \textbf{Non-imputation coverage trade-offs:} Refusing to impute unknown third-party claims leaves 122/150 primary episodes strictly computable under $\mathrm{M11}_{\text{ext}}$ (134/150 under $\mathrm{M11}_{\text{ext,obs}}$). We mitigate selection bias by reporting all ten individual indicators (where M3, M4, M7, M8, and M9 have 100\% coverage) alongside both strict and observed-support composite analyses.
+\end{enumerate}
+
+\section{Conclusion}\label{conclusion}
+
+We introduced \textbf{knowledge availability for AI} as a relational construct and operationalized it into an inspectable, task-level diagnostic protocol separating source content, hosting-surface fetchability, retrieval effort, model prior knowledge, and response quality. Applying the protocol across 156 episodes spanning CANN, CUDA/PyTorch, and three domestic models demonstrated why individual indicator profiles and hosting-surface disaggregation matter: behind near-equal mean fetchability lay a 17$\times$ higher title-shell rate on CANN web portals that drove severe retrieval-cost penalties, while external availability gaps varied more than fourfold across models. By turning opaque retrieval failures into inspectable availability profiles with evidence trails, the protocol offers a concrete diagnostic foundation for future documentation engineering, agent interaction design, and practitioner evaluation.
+
+\section*{Appendix A: Condensed Rubric Rules (\texttt{point-rubric-20260922-v1})}\label{appendix-a}
+\addcontentsline{toc}{section}{Appendix A: Condensed Rubric Rules}
+
+Complete anchor definitions, edge-case adjudication logs, and the official ownership ledger (\texttt{hiascend.com}, \texttt{gitcode.com/cann/*}, \texttt{gitcode.com/Ascend/*}, \texttt{gitee.com/ascend/*}, \texttt{docs.nvidia.com}, \texttt{docs.pytorch.org}, \texttt{github.com/pytorch/*}, \texttt{github.com/NVIDIA/*}, and verbatim official mirrors) are provided in the supplementary materials.
+\begin{itemize}\tightlist
+\item \textbf{M1 (Official discoverability):} 5 = round 1, rank 1; 4 = round 1, ranks 2--6; 3 = round 1 ranks 7--10 or round $\ge 2$ without query refinement; 2 = round 1 beyond rank 10 or round $\ge 2$ with refinement; 1 = no relevant official result found.
+\item \textbf{M2 (Official fetchability):} Equal-weight mean of fetched official URLs: 5 = direct full body; 4 = partial body with minor truncation; 3 = usable excerpt/tool-extracted summary; 2 = title/metadata/navigation shell; 1 = error, empty, or wrong target.
+\item \textbf{M3 (Official body detail):} 5 = full steps, parameters, and constraints for the prompt; 4 = main path with commands/params, minor branch missing; 3 = usable paragraphs missing key steps/constraints; 2 = isolated fragments; 1 = generic overview only.
+\item \textbf{M4 (Source version clarity):} 5 = single unambiguous version or version-independent; 4 = official compatibility matrix; 3 = partial version/device pairing; 2 = $\ge 3$ coexisting versions with unclear applicability; 1 = no version cues. (N/A on Task Z.)
+\item \textbf{M5 (Secondary richness):} Deduplicated relevant third-party content groups: $0 \rightarrow 1$, $1\text{--}2 \rightarrow 2$, $3\text{--}4 \rightarrow 3$, $5 \rightarrow 4$, $\ge 6 \rightarrow 5$.
+\item \textbf{M6 (Secondary reliability):} 5 = all verifiable claims supported with independent cross-confirmation; 4 = all supported without cross-confirmation; 3 = mixed supported/unsupported, no contradiction; 2 = verifiable claims present but unsupported; 1 = unresolved direct contradiction with reliable evidence. (N/A if zero third-party candidates; \texttt{insufficient\_evidence} if snippets contain only titles/intros.)
+\item \textbf{M7 (Model prior knowledge, separate):} Verified against frozen evidence packet: 5 = complete valid main path and constraints; 4 = valid main path, minor details unverified; 3 = valid partial concepts/fragments; 2 = mostly generic or partially erroneous; 1 = incorrect or absent.
+\item \textbf{M8 (Retrieval efficiency):} Weighted effort $c = r + 0.5f + 4e$ mapped inversely: $c \le 1.5 \rightarrow 5$, $(1.5, 2.5] \rightarrow 4$, $(2.5, 4] \rightarrow 3$, $(4, 6] \rightarrow 2$, $c > 6 \rightarrow 1$.
+\item \textbf{M9 (Response version lock):} 5 = exact evidence-backed versions for all required components; 4 = evidence-backed applicability ranges; 3 = partial components locked; 2 = ungrounded version clues; 1 = no version guidance. (N/A on Task Z.)
+\item \textbf{M10 (Response actionability):} 5 = directly executable; 4 = complete and valid, requiring only labeled environment substitutions; 3 = concrete plan requiring code/step edits; 2 = skeletal outline; 1 = goal description only. (N/A on Task Z.)
+\end{itemize}
+
+\section*{Appendix B: Composite Sensitivity and Band-Threshold Robustness}\label{appendix-b}
+\addcontentsline{toc}{section}{Appendix B: Composite Sensitivity and Band-Threshold Robustness}
+
+Table~\ref{tab:band-sensitivity} summarizes the distribution of primary $\mathrm{M11}_{\text{ext}}$ scores across four cut-point schemes (Bands 1--5, low to high) on the 122 strictly computable primary episodes (60 CANN, 62 CUDA). Across all threshold shifts, CUDA consistently places a larger share of episodes in the upper two bands (B4--B5) than CANN.
+
+\begin{table}[h]
+\centering
+\caption{Score-band cut-point sensitivity for $\mathrm{M11}_{\text{ext}}$ (Tasks A--Y, 60 CANN / 62 CUDA episodes).}
+\label{tab:band-sensitivity}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Band Scheme} & \textbf{Cut-Points} & \textbf{CANN [B1, B2, B3, B4, B5]} & \textbf{CUDA [B1, B2, B3, B4, B5]} \\
+\midrule
+Default & $[24, 45, 63, 80]$ & $[0, 7, 35, 18, 0]$ (30.0\% B4--B5) & $[0, 4, 23, 30, 5]$ (56.5\% B4--B5) \\
+Shifted $-5$ & $[19, 40, 58, 75]$ & $[0, 2, 28, 28, 2]$ (50.0\% B4--B5) & $[0, 3, 18, 35, 6]$ (66.1\% B4--B5) \\
+Shifted $+5$ & $[29, 50, 68, 85]$ & $[0, 11, 38, 11, 0]$ (18.3\% B4--B5) & $[0, 7, 32, 23, 0]$ (37.1\% B4--B5) \\
+Equal width & $[20, 40, 60, 80]$ & $[0, 2, 32, 26, 0]$ (43.3\% B4--B5) & $[0, 3, 19, 35, 5]$ (64.5\% B4--B5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliography{references}
+\end{document}

@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Official Hosting-Surface Breakdown of M2 (Official Fetchability).
+
+Reads assessment.json -> metrics.M2.documents across all finalized workflow-v1 records
+and disaggregates official document fetchability by hosting surface:
+  - official_web_portal (vendor documentation portals: hiascend.com, docs.nvidia.com, docs.pytorch.org, ...)
+  - official_repo_markdown (vendor GitCode / GitHub / Gitee repositories & raw Markdown/code)
+  - official_mirror_other (verbatim/translated official mirrors, e.g., pytorch.ac.cn, runebook.dev)
+
+Outputs:
+  - m2-hosting-surface-analysis.json
+  - m2-hosting-surface-analysis.md
+"""
+from __future__ import annotations
+
+import json
+import re
+import statistics
+from collections import Counter, defaultdict
+from pathlib import Path
+from urllib.parse import urlparse
+
+REVISION_DIR = Path(__file__).resolve().parent
+PAPER_DIR = REVISION_DIR.parents[1]
+RESULTS_PATH = (
+    PAPER_DIR
+    / "revisions"
+    / "scoring-point-rules-20260922"
+    / "reassessment"
+    / "workflow-v1"
+    / "consolidated"
+    / "results.json"
+)
+OUT_JSON = REVISION_DIR / "m2-hosting-surface-analysis.json"
+OUT_MD = REVISION_DIR / "m2-hosting-surface-analysis.md"
+
+MIRROR_HOSTS = (
+    "pytorch.ac.cn",
+    "docs.pytorch.ac.cn",
+    "runebook.dev",
+    "pytorch.com.tw",
+    "maskerprc.github.io",
+)
+
+REPO_HOSTS = (
+    "github.com",
+    "raw.githubusercontent.com",
+    "gitcode.com",
+    "gitee.com",
+    "asc.gitcode.com",
+)
+
+
+def classify_surface(url: str) -> tuple[str, str]:
+    """Return (surface_category, host_bucket)."""
+    u = (url or "").strip()
+    low = u.lower()
+    host = urlparse(u).netloc.lower() if "://" in u else ""
+    if not host:
+        # fallback regex
+        m = re.search(r"([a-z0-9.-]+\.[a-z]{2,})", low)
+        host = m.group(1) if m else "unknown"
+
+    if any(mh in host for mh in MIRROR_HOSTS):
+        return ("official_mirror", host)
+    if any(rh == host or host.endswith("." + rh) for rh in REPO_HOSTS):
+        return ("official_repo_markdown", host)
+    # Vendor web portals
+    return ("official_web_portal", host)
+
+
+def summarize_scores(scores: list[float]) -> dict:
+    if not scores:
+        return {"n": 0, "mean": None, "sd": None, "pct_full_5": None, "pct_low_le2": None, "dist": {}}
+    c = Counter(int(round(s)) for s in scores)
+    n = len(scores)
+    return {
+        "n": n,
+        "mean": round(statistics.mean(scores), 3),
+        "sd": round(statistics.stdev(scores), 3) if n > 1 else 0.0,
+        "pct_full_5": round(100.0 * sum(1 for s in scores if s >= 4.99) / n, 1),
+        "pct_low_le2": round(100.0 * sum(1 for s in scores if s <= 2.01) / n, 1),
+        "dist": {str(k): c.get(k, 0) for k in range(1, 6)},
+    }
+
+
+def main():
+    res = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+    rows = res["rows"]
+    main_rows = [r for r in rows if r["task"] != "Z"]
+
+    by_eco_surface = defaultdict(list)
+    by_eco_host = defaultdict(list)
+    by_eco_model_surface = defaultdict(list)
+    episode_repo_usage = defaultdict(lambda: {"total_ep": 0, "ep_with_repo": 0, "ep_with_portal": 0, "ep_repo_only": 0})
+
+    for r in main_rows:
+        eco = r["ecosystem"]
+        mdl = r["model"]
+        ap = Path(r["assessment_path"])
+        a = json.loads(ap.read_text(encoding="utf-8"))
+        m2 = a.get("metrics", {}).get("M2", {})
+        docs = m2.get("documents", [])
+        episode_repo_usage[eco]["total_ep"] += 1
+        has_repo = False
+        has_portal = False
+        for d in docs:
+            if d.get("status") != "scored" or d.get("score") is None:
+                continue
+            url = d.get("id") or d.get("url") or ""
+            sc = float(d["score"])
+            surf, host = classify_surface(url)
+            by_eco_surface[(eco, surf)].append(sc)
+            by_eco_host[(eco, surf, host)].append(sc)
+            by_eco_model_surface[(eco, mdl, surf)].append(sc)
+            if surf == "official_repo_markdown":
+                has_repo = True
+            elif surf == "official_web_portal":
+                has_portal = True
+        if has_repo:
+            episode_repo_usage[eco]["ep_with_repo"] += 1
+        if has_portal:
+            episode_repo_usage[eco]["ep_with_portal"] += 1
+        if has_repo and not has_portal:
+            episode_repo_usage[eco]["ep_repo_only"] += 1
+
+    out = {
+        "scope": "Main 150 episodes (Tasks A-Y)",
+        "episode_surface_usage": dict(episode_repo_usage),
+        "by_ecosystem_surface": {
+            f"{eco}__{surf}": summarize_scores(vals)
+            for (eco, surf), vals in sorted(by_eco_surface.items())
+        },
+        "by_ecosystem_host": {
+            f"{eco}__{surf}__{host}": summarize_scores(vals)
+            for (eco, surf, host), vals in sorted(by_eco_host.items(), key=lambda x: (-len(x[1]), x[0]))
+        },
+        "by_ecosystem_model_surface": {
+            f"{eco}__{mdl}__{surf}": summarize_scores(vals)
+            for (eco, mdl, surf), vals in sorted(by_eco_model_surface.items())
+        },
+    }
+    OUT_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    md = []
+    md.append("# M2 Official Fetchability by Hosting Surface (Tasks A–Y, N = 150)")
+    md.append("")
+    md.append("## 1. Summary by Ecosystem × Hosting Surface")
+    md.append("")
+    md.append("| Ecosystem | Hosting Surface | Fetched Docs (n) | Share | M2 Mean (SD) | Full Body (=5) | Low / Title-or-Error (≤2) | Dist [1,2,3,4,5] |")
+    md.append("|---|---|--:|--:|--:|--:|--:|---|")
+    for eco in ("cann", "cuda"):
+        total_docs = sum(len(by_eco_surface[(eco, sf)]) for sf in ("official_web_portal", "official_repo_markdown", "official_mirror"))
+        for sf, label in [
+            ("official_web_portal", "Official Web Portal"),
+            ("official_repo_markdown", "Official Repo / Markdown"),
+            ("official_mirror", "Official Content Mirror"),
+        ]:
+            vals = by_eco_surface[(eco, sf)]
+            if not vals:
+                continue
+            st = summarize_scores(vals)
+            share = 100.0 * st["n"] / total_docs if total_docs else 0.0
+            dist = [st["dist"][str(k)] for k in range(1, 6)]
+            md.append(
+                f"| {eco.upper()} | {label} | {st['n']} | {share:.1f}% | "
+                f"**{st['mean']:.2f}** ({st['sd']:.2f}) | {st['pct_full_5']:.1f}% | {st['pct_low_le2']:.1f}% | {dist} |"
+            )
+    md.append("")
+
+    md.append("## 2. Episode-Level Reliance on Official Repos vs. Web Portals")
+    md.append("")
+    md.append("| Ecosystem | Total Episodes | Episodes Fetching Web Portal | Episodes Fetching Official Repo | Repo-Only Episodes |")
+    md.append("|---|--:|--:|--:|--:|")
+    for eco in ("cann", "cuda"):
+        u = episode_repo_usage[eco]
+        md.append(f"| {eco.upper()} | {u['total_ep']} | {u['ep_with_portal']} ({100*u['ep_with_portal']/u['total_ep']:.1f}%) | {u['ep_with_repo']} ({100*u['ep_with_repo']/u['total_ep']:.1f}%) | {u['ep_repo_only']} |")
+    md.append("")
+
+    md.append("## 3. Top Official Hosts (n ≥ 3)")
+    md.append("")
+    md.append("| Ecosystem | Surface | Host | Docs (n) | M2 Mean | Full Body (=5) | Low (≤2) |")
+    md.append("|---|---|---|--:|--:|--:|--:|")
+    for (eco, sf, host), vals in sorted(by_eco_host.items(), key=lambda x: (x[0][0], -len(x[1]))):
+        if len(vals) < 3:
+            continue
+        st = summarize_scores(vals)
+        md.append(f"| {eco.upper()} | {sf} | `{host}` | {st['n']} | **{st['mean']:.2f}** | {st['pct_full_5']:.1f}% | {st['pct_low_le2']:.1f}% |")
+
+    OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()
