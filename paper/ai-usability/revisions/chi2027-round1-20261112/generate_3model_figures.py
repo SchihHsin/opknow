@@ -188,7 +188,7 @@ def plot_fig1_indicator_forest(analysis: dict):
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.set_title("Individual Indicator Profiles Across Three Domestic Models (24 Operational Tasks, N = 144)", pad=18, loc="left")
+    ax.set_title("Individual Indicator Profiles Across Three Retrieval-Capable Models (24 Operational Tasks, N = 144)", pad=18, loc="left")
 
     fig.subplots_adjust(right=0.76)
     save_fig(fig, "fig1_indicator_forest")
