@@ -179,7 +179,7 @@ body.review-toc-collapsed{{padding-top:72px}}
 <p>每条记录均保存为冻结的<strong>证据包（evidence packet）</strong>，包含原始提示词、搜索查询、排序结果列表、抓取 URL、工具原始返回、最终回答及 SHA-256 校验码。<strong>来源归属（ownership）由发布主体而非托管域名决定</strong>：厂商官网门户（<code>hiascend.com</code>、<code>docs.nvidia.com</code>、<code>docs.pytorch.org</code>）、厂商维护的开源仓库（<code>gitcode.com/cann/*</code>、<code>gitcode.com/Ascend/*</code>、<code>gitee.com/ascend/*</code>、<code>github.com/pytorch/*</code>、<code>github.com/NVIDIA/*</code>）及逐字官方镜像（<code>pytorch.ac.cn</code>、<code>runebook.dev</code>）均归为 <code>official</code>；独立博客、社区问答与论坛外部用户发帖归为 <code>third_party</code>。同时，我们将<strong>托管呈现面（hosting surface）</strong>（官方 Web 门户 vs. 官方仓库）与发布主体分开记录，从而在不破坏双生态信道核算对称性的前提下，精准诊断门户层面的抓取障碍。</p>
 
 <h3 id="十项指标">3.2 映射到分析层的十项诊断指标</h3>
-<p>表 2 定义了冻结单点量规（<code>point-rubric-20260922-v1</code>）下的 M1–M10，并明确标注每项指标所属的<strong>分析层</strong>与<strong>编码来源</strong>（日志/规则推导 vs. 解释性判断）。</p>
+<p>表 2 定义了冻结单点评分量规下的 M1–M10，并明确标注每项指标所属的<strong>分析层</strong>与<strong>编码来源</strong>（日志/规则推导 vs. 解释性判断）。</p>
 
 <table>
   <thead>
@@ -216,7 +216,7 @@ body.review-toc-collapsed{{padding-top:72px}}
 
 <h2 id="案例研究">4. 案例研究：跨三个不同系列的可检索大语言模型的 CANN 与 CUDA/PyTorch 对比</h2>
 <h3 id="任务与模型">4.1 任务设计、模型配置与检索协议</h3>
-<p>我们于 2026 年 9 月 21 日采集了 26 类 AI 加速计算开发任务（由研究团队依据高频工程工作流编写并核对双生态意图对等；示例见表 3）。遵循冻结评估范围（<code>point-rubric-20260922-v1</code>），<strong>24 项操作型 CANN–CUDA 任务对</strong>（任务 A–F、H–Y，覆盖环境安装、模型转换、算子开发、训练、推理、优化、调试与迁移）构成主比较样本（<strong>24 × 2 × 3 = 144 条</strong>）。另有两项任务单独报告：<strong>任务 G</strong>（6 条，对侧为 CUDA/PyTorch 迁移至 AMD ROCm/HIP 而非原生 CUDA）与 <strong>任务 Z</strong>（6 条，纯概念对照，M4/M9/M10 记为 N/A），总计 <strong>156 条</strong>冻结记录。</p>
+<p>我们于 2026 年 9 月 21 日采集了 26 类 AI 加速计算开发任务（由研究团队依据高频工程工作流编写并核对双生态意图对等；示例见表 3）。遵循冻结评估范围，<strong>24 项操作型 CANN–CUDA 任务对</strong>（任务 A–F、H–Y，覆盖环境安装、模型转换、算子开发、训练、推理、优化、调试与迁移）构成主比较样本（<strong>24 × 2 × 3 = 144 条</strong>）。另有两项任务单独报告：<strong>任务 G</strong>（6 条，对侧为 CUDA/PyTorch 迁移至 AMD ROCm/HIP 而非原生 CUDA）与 <strong>任务 Z</strong>（6 条，纯概念对照，M4/M9/M10 记为 N/A），总计 <strong>156 条</strong>冻结记录。</p>
 
 <table>
   <thead>
@@ -236,7 +236,7 @@ body.review-toc-collapsed{{padding-top:72px}}
 <p>我们在三个不同系列的可检索大语言模型——<code>DeepSeek-V4.1-Flash</code>、<code>GLM-5.3</code> 与 <code>Kimi-K3.2</code>——上各单次执行了全部 26 对任务，接入统一的网页搜索与页面抓取工具链（返回排序摘要与原始或工具提取文本）。每条记录先采集检索前先验回答（仅用于评 M7），随后允许最多 4 次搜索与 8 次抓取（少数记录在预算拦截前日志记入第 5 次搜索，M8 按实际派发次数统计）。由于每个模型—生态—任务配置仅运行一次，本研究不估计同配置的运行间波动；此外提前停止也会共同影响 M5 发现量与 M8 派发次数。所有结论严格限定在上述模型、工具、中文提问与采集日期条件下。</p>
 
 <h3 id="工作流与IRR">4.2 评分工作流、不插补审计与有边界的双人独立人工盲评</h3>
-<p>全部 156 个冻结证据包均按 <code>point-rubric-20260922-v1</code> 经由混合流水线完成主评分：（1）自动抽取逐字 URL、抓取与引文账本；（2）对日志/规则类指标（M1/M2/M5/M8）执行确定性规则计算，对解释性指标（M3/M4/M6/M7/M9/M10）采用结构化 LLM 辅助单点量规审计并配自动化引文核验；（3）作者主导三轮跨记录口径统一与复核（统一 M7 阈值、官方镜像归属与 <code>gitcode.com/cann/*</code> 仓库归属），未篡改任何冻结输入包。在全部 1,560 个指标格中，1,499 格（96.1%）获得实分，21 格（1.3%）为 <code>not_applicable</code>，28 格（1.8%）为 <code>insufficient_evidence</code>，仅 <strong>12 格（0.77%）</strong> 保留为 <code>audited_unresolved</code>。在 144 条主操作记录上，M11<sub>ext</sub> 严格可算 116/144 条（80.6%，覆盖 22 项任务的 47 个配对），观测支撑版 M11<sub>ext,obs</sub> 升至 128/144 条（88.9%，57 个配对）。</p>
+<p>全部 156 个冻结证据包均按冻结单点评分量规经由混合流水线完成主评分：（1）自动抽取逐字 URL、抓取与引文账本；（2）对日志/规则类指标（M1/M2/M5/M8）执行确定性规则计算，对解释性指标（M3/M4/M6/M7/M9/M10）采用结构化 LLM 辅助单点量规审计并配自动化引文核验；（3）作者主导三轮跨记录口径统一与复核（统一 M7 阈值、官方镜像归属与 <code>gitcode.com/cann/*</code> 仓库归属），未篡改任何冻结输入包。在全部 1,560 个指标格中，1,499 格（96.1%）获得实分，21 格（1.3%）为 <code>not_applicable</code>，28 格（1.8%）为 <code>insufficient_evidence</code>，仅 <strong>12 格（0.77%）</strong> 保留为 <code>audited_unresolved</code>。在 144 条主操作记录上，M11<sub>ext</sub> 严格可算 116/144 条（80.6%，覆盖 22 项任务的 47 个配对），观测支撑版 M11<sub>ext,obs</sub> 升至 128/144 条（88.9%，57 个配对）。</p>
 <p><strong>有边界的双人独立人工可靠性核验。</strong> 由于 M3、M6、M9 和 M10 需要解释性判断，而 LLM 辅助或作者核验编码可能存在系统性漂移（McDonald 等, 2019；Zheng 等, 2023；Panickssery 等, 2024），我们在 15 条分层随机抽样记录（<code>E01–E15</code>；3 模型各 5 条，8 CANN / 7 CUDA，覆盖 15 个不同任务）上开展了盲评。在最初一轮未做校准的预测试中，我们发现领域专家容易依据自身经验脑补缺失的证据，从而导致评分偏高的宽松偏差；因此我们在正式评分前强化了量规说明，并用更清晰的平实语言阐明了各分值档位的判定条件，要求评阅者仅依据归档材料严格对照具体档位评分。随后，由<strong>两位独立的人类评阅者</strong>——一位企业 AI 训练与推理工程师（<strong>H1</strong>）和一位专攻自定义算子开发的高校在读研究生（<strong>H2</strong>），两人均与本研究团队无关联、事前不知晓研究假设，且对模型身份、生态汇总与主评分完全盲态——独立对全部 15 条样本的 M3、M6、M9、M10 进行了评分（另有两条来自公开群链接、耗时不足 4 分钟且未填任何理由的匿名速填答卷按预设质控标准剔除）。</p>
 
 <table>
@@ -364,7 +364,7 @@ body.review-toc-collapsed{{padding-top:72px}}
 <h2 id="结论">8. 结论</h2>
 <p>本文将<strong>面向 AI 的知识可得性</strong>界定为一种关系性构念，并操作化为一套可检查的任务级诊断协议，清晰分离来源内容、托管呈现面可抓取性、检索效率、模型先验与回答质量。跨 CANN、CUDA/PyTorch 与三个不同系列的可检索大语言模型的 156 条实证记录证明了分项画像与托管面拆解的必要性：在接近持平的 M2 均值背后，隐藏着 CANN Web 门户高出 16.6 倍的标题壳断崖及其与高检索代价的紧密关联，而跨模型在相同共同任务上依然呈现显著差异，凸显了该构念的关系性本质。</p>
 
-<h2 id="附录A">附录 A：量规评分规则摘要（<code>point-rubric-20260922-v1</code>）</h2>
+<h2 id="附录A">附录 A：单点量规评分规则摘要</h2>
 <ul>
   <li><strong>M1（官方可发现性）</strong>：每轮仅以前 5 位判命中：5 = 首轮第 1 位；4 = 首轮第 2–5 位；3 = 第 2 轮首次命中；2 = 第 3 轮及以后首次命中；1 = 预算耗尽仍未找到相关官方结果。</li>
   <li><strong>M2（官方可抓取性）</strong>：URL 去重后各独立官方抓取等权均值：5 = 直接正文且未观察到明确缺损（不代表独立确认全文完整）；4 = 直接正文但有明确截断/缺损；3 = 摘要/工具改写摘录；2 = 标题/导航/元数据壳；1 = 报错/空页/错目标。</li>
