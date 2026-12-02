@@ -333,7 +333,13 @@ body.review-toc-collapsed{{padding-top:72px}}
   <figcaption>任务级外部可得性诊断画像（任务 A–Y 及虚线下的概念对照组 Z）。任务 A 在 CANN 侧无严格配对均值（观测支撑版值见补充材料）。</figcaption>
 </figure>
 
-<h2 id="讨论">6. 讨论：潜在设计启示（待实证评估）</h2>
+<p>以下两组对比鲜明的微观案例直观说明了托管呈现面与正文完整度如何驱动任务级的得分落差：</p>
+<ul>
+  <li><strong>CUDA 显著领先的典型——任务 T（动态 batch/shape 推理部署，Δ = +24.0）</strong>：在 CANN 侧，模型跨 CANN 8.0–9.0 多次在 <code>hiascend.com</code> 上撞上仅含标题与评分组件的壳页（如 MindIE 配置页与 <code>aclmdlSetDynamicBatchSize</code> 接口参考），三家模型全部耗尽抓取预算（M8 = 1）。由于官方接口原型与 MindIE <code>ScheduleConfig</code> 必填字段缺失，三家模型的回答均落在 M10 = 3（出现 ACL 伪代码或 <code>--dynamic_dims</code> 档位维度数与示例冲突）。相反，在 CUDA 侧，TensorRT（<code>IOptimizationProfile</code>）与 Triton（<code>model_configuration</code>、动态组批教程）官方页直接返回了完整正文，清晰给出 <code>min/opt/max</code> 约束、<code>trtexec</code> 参数与 <code>config.pbtxt</code> 配置，支撑模型产出仅需替换路径与模型名的 M10 = 4 方案。</li>
+  <li><strong>CANN 反超的典型——任务 J（Ubuntu 安装与环境变量配置，Δ = -19.5）</strong>：在这一任务上，托管呈现面的优劣发生了反转。在 CUDA 侧，<code>docs.nvidia.com</code> 安装指南入口页返回失败/空分析，PDF 目标丢失非文本内容，<code>docs.nvidia.cn</code> 返回 404（将 DeepSeek 的 CUDA M2 拉低至 1.33，且 Kimi 未抓到 <em>Post-installation Actions / Environment Setup</em> 整节），最终产出仅停留在 M10 = 3（夹杂本地安装器残留命令或缺少完整 <code>LD_LIBRARY_PATH</code> 配置）。而在 CANN 侧，官方安装页（<code>instg_0055</code>、<code>instg_0039</code>）、<code>Ascend/samples</code> Markdown 指南与 <code>ascend_config.json</code> 直接返回了逐字可核对的 Ubuntu 依赖清单、<code>--install</code> 参数与 <code>set_env.sh</code> 持久化命令（M2 最高达 3.80，DeepSeek 与 Kimi 均获 M10 = 4）。这一反转直接证明：知识可得性跟随的是页面级机器可读性，而非固定不变的生态高低排序。</li>
+</ul>
+
+<h2 id="讨论">6. 讨论：潜在设计启示</h2>
 <p>我们的实证诊断定位了四类可操作的断点：Web 门户双峰标题壳（M2 → M8）、特定工程流详尽度不足（M3）、碎片化版本配套（M4/M9）以及模型相关的检索脆弱性。下文给出两类作用域明确的潜在应用示例，其对开发者与文档团队的实际成效仍有待未来工作检验。</p>
 <h3 id="文档架构">6.1 文档架构：消除标题壳断崖与结构化版本配套</h3>
 <p>鉴于 95% 的官方抓取发生在 Web 门户、而 CANN 门户有 32.8% 返回标题壳，文档工程团队可在不牺牲人类门户美观的前提下追求<strong>机器可读内容对等</strong>：例如提供服务端直出文本或与官网规范链接打通的同步纯 Markdown 端点（或类似 <code>/llms.txt</code> 的结构化索引，Howard, 2024），直接将“官方仓库高可读性”转化为 Web 门户的默认兜底能力。对于跨版本配套查询（M4/M9）与报错指南（任务 E），图 6 展示了一种可查询的版本兼容性结构示例，将设备与框架约束直接映射到附带出处与核验日期的支持组合。</p>
