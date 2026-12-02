@@ -207,7 +207,29 @@ body.review-toc-collapsed{padding-top:72px}
 <h3 id="工作流与IRR">4.2 评分工作流、不插补审计与有边界的双人独立人工盲评</h3>
 <p>全部 156 个冻结证据包均按 <code>point-rubric-20260922-v1</code> 经由多阶段工作流完成审计与三轮跨记录口径统一（统一 M7 阈值、官方镜像归属与 <code>gitcode.com/cann/*</code> 仓库归属），未篡改任何冻结输入包。在全部 156 × 10 = 1,560 个指标格中，1,499 格（96.1%）获得实分，21 格（1.3%）为 <code>not_applicable</code>，28 格（1.8%）为 <code>insufficient_evidence</code>，仅 <strong>12 格（0.77%）</strong> 保留为 <code>audited_unresolved</code>。主指数 M11<sub>ext</sub> 在 122/150 条主记录（81.3%，50 个配对）上严格可算，在观测支撑版 M11<sub>ext,obs</sub> 上升至 134/150 条（89.3%，60 个配对）。</p>
 <p><strong>有边界的双人独立人工可靠性核验。</strong> 由于 M3、M6、M9 和 M10 需要解释性判断，而自动化或作者主导编码可能带来系统性漂移（McDonald 等, 2019；Zheng 等, 2023；Panickssery 等, 2024），我们在 15 条分层随机抽样记录（<code>E01–E15</code>；3 模型各 5 条，8 CANN / 7 CUDA，覆盖 15 个不同任务）上开展了盲评。在最初一轮未做校准的预测试中，我们发现领域专家容易依据自身经验脑补缺失的证据，从而导致评分偏高的宽松偏差；因此我们在正式评分前强化了量规说明，并用更清晰的平实语言阐明了各分值档位的判定条件，要求评阅者仅依据归档材料严格对照具体档位评分。随后，由<strong>两位独立的人类评阅者</strong>——一位企业 AI 训练与推理工程师（<strong>H1</strong>）和一位专攻自定义算子开发的高校在读研究生（<strong>H2</strong>），两人均与本研究团队无关联、事前不知晓研究假设，且对模型身份、生态汇总与主评分完全盲态——独立对全部 15 条样本的 M3、M6、M9、M10 进行了评分（另有两条来自公开群链接、耗时不足 4 分钟且未填任何理由的匿名速填答卷按预设质控标准剔除）。</p>
-<p>在与主评分同为数值的 58 对配对评分中，<strong>H1</strong> 达到 <strong>65.5% 精确一致</strong>（38/58）和 <strong>94.8% ±1 一致</strong>（55/58；线性 $\kappa_w = 0.409$，二次 $\kappa_w = 0.485$，Krippendorff's $lpha = 0.486$，偏差 $-0.12$；M3 二次 $\kappa_w = 0.778 / lpha = 0.784$，M9 精确一致 80.0%）；<strong>H2</strong> 达到 <strong>63.8% 精确一致</strong>（37/58）和 <strong>94.8% ±1 一致</strong>（55/58；线性 $\kappa_w = 0.372$，二次 $\kappa_w = 0.392$，$lpha = 0.397$，偏差 $-0.02$；M9 $\kappa_w = 0.727 / lpha = 0.731$，精确一致 86.7%，M3 $lpha = 0.608$）。两位独立人类之间（<strong>H1 vs. H2</strong>，$N=60$）达到 <strong>71.7% 精确一致</strong>（43/60）和 <strong>93.3% ±1 一致</strong>（56/60；线性 $\kappa_w = 0.423$，$lpha = 0.413$，偏差 $+0.08$），其中 M10 精确一致高达 93.3%（$\kappa_w = 0.762$，$lpha = 0.768$），M3 的 $lpha = 0.513$；主评分、H1 与 H2 三方 Krippendorff's $lpha$ 总体为 <strong>0.437</strong>，在 M3 上达到 <strong>0.638</strong>。M10 与主评分对比时尽管 ±1 一致达 100% 但单指标 $\kappa_w$ 偏低，反映了双方评分集中在 3–4 档的“集中分布效应”（McDonald 等, 2019）。两位盲评者均独立复现了 CUDA 在 M3（$+0.89 / +0.11$）和 M10（$+0.29 / +0.16$）上的领先方向。每位评阅者与主评分之间仅各有 3/58 对评分相差超过 1 分（如 H1 在 <code>E05</code>/<code>E10</code> M9 上敏锐指出的 TensorRT 11 接口移除与 <code>nvidia-smi</code> 上限误判；两位在 <code>E06</code> M6 上均评 3 分而非主评 1 分），所有分歧与裁决均已归档于补充材料。我们明确承认全量 156 条未做全量双人编码。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:19%">对比组别</th>
+      <th class="num" style="width:7%">配对数</th>
+      <th class="num" style="width:9%">精确一致</th>
+      <th class="num" style="width:9%">±1 一致</th>
+      <th class="num" style="width:9%">线性 κ<sub>w</sub></th>
+      <th class="num" style="width:9%">二次 κ<sub>w</sub></th>
+      <th class="num" style="width:9%">Krip. α</th>
+      <th style="width:29%">系统偏差与分项亮点</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>主评分 vs. H1</strong></td><td class="num">58</td><td class="num">65.5%</td><td class="num">94.8%</td><td class="num">0.409</td><td class="num">0.485</td><td class="num">0.486</td><td>偏差 -0.12；M3 α=0.784；M9 精确 80.0%；M10 ±1 100%</td></tr>
+    <tr><td><strong>主评分 vs. H2</strong></td><td class="num">58</td><td class="num">63.8%</td><td class="num">94.8%</td><td class="num">0.372</td><td class="num">0.392</td><td class="num">0.397</td><td>偏差 -0.02；M9 α=0.731（精确 86.7%）；M3 α=0.608；M10 ±1 100%</td></tr>
+    <tr><td><strong>H1 vs. H2（人人）</strong></td><td class="num">60</td><td class="num">71.7%</td><td class="num">93.3%</td><td class="num">0.423</td><td class="num">0.411</td><td class="num">0.413</td><td>偏差 +0.08；M10 α=0.768（精确 93.3%）；M3 α=0.513</td></tr>
+    <tr><td><strong>三方（主 + H1 + H2）</strong></td><td class="num">58</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>0.437</strong></td><td>M3 α=<strong>0.638</strong>；M6 0.281；M9 0.160；M10 0.246</td></tr>
+  </tbody>
+</table>
+
+<p>如表 3 所示，人机一致性（94.8% ±1 一致，α = 0.397–0.486）与人人一致性（93.3% ±1 一致，α = 0.413）处于同一量级，且系统偏移接近于零（-0.12 至 +0.08）；M10 在 100% ±1 一致下单项 κ<sub>w</sub> 偏低，反映的是评分高度集中在 3–4 分档的集中分布效应而非分歧（McDonald 等, 2019）。在全集上存在稳健差距的两个主观解释性指标上，两位盲评评估员均独立复现了 CUDA 占优的方向性结论（M3：+0.89 / +0.11；M10：+0.29 / +0.16），而在 M6（+0.59 / -0.39）和 M9（0.00 / +0.20）上差异呈正负混合或趋近于零，这与这两个指标在 150 条全集样本中接近持平的格局相一致。评估员的文字依据进一步证实，极少数 &gt;1 分分歧（每人 58 对中仅 3 对）源于实质性的技术把关而非随机噪声：在 M9 上，H1 对照归档官方文档抓出了隐蔽的版本矛盾——例如 <code>E05</code> 声称支持 TensorRT 10/11 却调用了材料注明在 11 中已移除的接口、<code>E10</code> 将 <code>nvidia-smi</code> 显示版本误作不可逾越的上限而忽略了归档材料中的次版本兼容示例；在 M6 上，两位评估员均将 <code>E06</code> 判为部分支持（3 分）而非主评的直接矛盾（1 分）。在完全不知晓研究假设的前提下，盲评文字依据也自发印证了本文的核心诊断模式，例如指出 CANN 网络诊断页面“只抓到了目录”（<code>E09</code>）、自定义算子文档缺少完整核函数/Tiling 实现与版本配套（<code>E03</code>，H1 与 H2 共同指出），以及表面完整的命令隐去了参数取舍（如 <code>E15</code> 中 <code>--check-device-heap=yes</code> 会关闭另一类 Kernel 内部检查）。所有分歧记录与文字依据均归档于补充材料；我们强调，该研究为四个主观度最高的指标提供有边界的信度证据，而非对全部 156 条样本的完整双人复评。</p>
 
 <h2 id="实证发现">5. 实证发现</h2>
 <h3 id="分项指标">5.1 分项指标画像：差距究竟集中在哪些维度（M1–M10）</h3>
