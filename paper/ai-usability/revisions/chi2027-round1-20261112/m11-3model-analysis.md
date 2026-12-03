@@ -96,3 +96,9 @@ Common matched tasks across all 3 models (8 tasks): `I, L, M, N, P, Q, S, T`
 | **Y** | 2 | 53.0 | 78.3 | **+25.3** | 3.0 / 1.0 / 4.0 | 4.0 / 2.3 / 4.0 |
 | **G** | 3 | 66.7 | 70.0 | **+3.2** | 4.7 / 1.0 / 3.3 | 4.3 / 1.3 / 4.0 |
 | **Z** | 2 | 79.1 | 80.6 | **+1.4** | 3.7 / 1.7 / 3.7 | 4.3 / 2.3 / 4.3 |
+
+## 5. M3 Eligibility Sensitivity (Strict Direct-Body `max(M2) >= 4` Only)
+
+- Excluded operational episodes with scored M3 whose official documents had `max(M2) <= 3`: **10** (`D/cuda/deepseek-v4.1-flash, J/cuda/deepseek-v4.1-flash, J/cuda/glm-5.3, J/cann/kimi-k3-2, O/cuda/glm-5.3, Q/cuda/deepseek-v4.1-flash, Q/cuda/kimi-k3-2, R/cuda/kimi-k3-2, V/cuda/kimi-k3-2, X/cuda/kimi-k3-2`)
+- **M3 strict (`max(M2) >= 4`)**: `n = 62` matched pairs, Δ = **+0.52**, epCI `[+0.27, +0.76]`, clCI `[+0.21, +0.82]`
+- **`M11_ext` strict (`max(M2) >= 4`)**: `n = 42` matched pairs, Δ = **+6.33**, epCI `[+1.65, +10.76]`, clCI `[+1.34, +10.93]`

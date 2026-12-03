@@ -10,6 +10,7 @@ No new model runs, grading, or modifications to frozen inputs occur.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
@@ -255,8 +256,26 @@ def paired_summary(pairs: list[tuple[float, float]]) -> dict:
     }
 
 
-def main():
-    raw = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=RESULTS_PATH,
+        help="Path to 156-row consolidated results.json (primary or Qwen replication)",
+    )
+    parser.add_argument(
+        "--out-prefix",
+        type=Path,
+        default=None,
+        help="Output path prefix (writes <prefix>.json and <prefix>.md; defaults to m11-3model-analysis)",
+    )
+    args = parser.parse_args(argv)
+    results_path = args.input
+    out_json = Path(f"{args.out_prefix}.json") if args.out_prefix else OUT_JSON
+    out_md = Path(f"{args.out_prefix}.md") if args.out_prefix else OUT_MD
+
+    raw = json.loads(results_path.read_text(encoding="utf-8"))
     rows = raw["rows"]
     assert len(rows) == 156, f"Expected 156 rows, got {len(rows)}"
 
@@ -496,9 +515,49 @@ def main():
             [v for r in erows if (v := compute_composite(r, **SCENARIOS["primary_m11_ext"])) is not None]
         )
 
+    # 6b. M3 strict direct-body (max M2 >= 4) sensitivity check on MAIN 144
+    m3_m2_le3_episodes = []
+    for t in MAIN_TASKS:
+        for mdl in MODELS:
+            for eco in ("cann", "cuda"):
+                r = idx[(t, mdl, eco)]
+                if get_status(r, "M3") == "scored":
+                    docs = r["metrics"].get("M2", {}).get("documents", [])
+                    if docs and max(d["score"] for d in docs) <= 3:
+                        m3_m2_le3_episodes.append((t, eco, mdl))
+    m3_le3_set = set(m3_m2_le3_episodes)
+    m3_strict_pairs, m3_strict_td = [], defaultdict(list)
+    m11_strict_pairs, m11_strict_td = [], defaultdict(list)
+    for t in MAIN_TASKS:
+        for mdl in MODELS:
+            if (t, "cann", mdl) in m3_le3_set or (t, "cuda", mdl) in m3_le3_set:
+                continue
+            rc, ru = idx[(t, mdl, "cann")], idx[(t, mdl, "cuda")]
+            sc, su = get_score(rc, "M3"), get_score(ru, "M3")
+            if sc is not None and su is not None:
+                m3_strict_pairs.append((sc, su))
+                m3_strict_td[t].append(su - sc)
+            vc = compute_composite(rc, **SCENARIOS["primary_m11_ext"])
+            vu = compute_composite(ru, **SCENARIOS["primary_m11_ext"])
+            if vc is not None and vu is not None:
+                m11_strict_pairs.append((vc, vu))
+                m11_strict_td[t].append(vu - vc)
+    m3_s_ep = paired_summary(m3_strict_pairs)
+    m3_s_cl = task_clustered_bootstrap_ci(m3_strict_td)
+    m3_s_ep["task_clustered_ci95_lo"], m3_s_ep["task_clustered_ci95_hi"] = m3_s_cl
+    m11_s_ep = paired_summary(m11_strict_pairs)
+    m11_s_cl = task_clustered_bootstrap_ci(m11_strict_td)
+    m11_s_ep["task_clustered_ci95_lo"], m11_s_ep["task_clustered_ci95_hi"] = m11_s_cl
+    m3_strict_m2ge4_sensitivity = {
+        "excluded_m2_max_le3_count": len(m3_m2_le3_episodes),
+        "excluded_episodes": [f"{t}/{eco}/{mdl}" for t, eco, mdl in m3_m2_le3_episodes],
+        "m3_paired": m3_s_ep,
+        "m11_ext_paired": m11_s_ep,
+    }
+
     out = {
-        "source_results_path": str(RESULTS_PATH),
-        "source_results_sha256": sha256_file(RESULTS_PATH),
+        "source_results_path": str(results_path),
+        "source_results_sha256": sha256_file(results_path),
         "rule_version": raw.get("rule_version"),
         "total_rows": len(rows),
         "main_rows": len(main_rows),
@@ -507,18 +566,19 @@ def main():
         "status_audit": status_audit,
         "indicator_results_main144": indicator_results,
         "sensitivity_results_main144": sensitivity_results,
+        "m3_strict_m2ge4_sensitivity_main144": m3_strict_m2ge4_sensitivity,
         "band_sensitivity_main144": band_sensitivity,
         "task_table_all26": task_table,
         "task_g_summary": g_summary,
         "task_z_summary": z_summary,
     }
-    OUT_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_json.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Build Markdown Report
     md = []
     md.append("# CHI 2027 R1 — 3-Model Dataset Full Statistical & AC #1 Sensitivity Report")
     md.append("")
-    md.append(f"- **Frozen Source**: `{RESULTS_PATH.name}` (`sha256: {out['source_results_sha256'][:16]}...`)")
+    md.append(f"- **Frozen Source**: `{results_path.name}` (`sha256: {out['source_results_sha256'][:16]}...`)")
     md.append(f"- **Rule Version**: `{out['rule_version']}` · **Sample**: 144 primary operational CANN/CUDA episodes (24 tasks A–F, H–Y × 2 ecosystems × 3 models) + 6 separate ROCm/HIP migration episodes (Task G) + 6 conceptual control episodes (Task Z)")
     md.append("- **Models**: DeepSeek-V4.1-Flash, GLM-5.3, Kimi-K3.2")
     md.append("")
@@ -609,8 +669,27 @@ def main():
         u_str = f"{ui['M3']:.1f} / {ui['M8']:.1f} / {ui['M7']:.1f}"
         md.append(f"| **{row['task']}** | {row['paired_n']} | {cm} | {um} | {df} | {c_str} | {u_str} |")
 
-    OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT_JSON} and {OUT_MD}")
+    md.append("")
+    md.append("## 5. M3 Eligibility Sensitivity (Strict Direct-Body `max(M2) >= 4` Only)")
+    md.append("")
+    md.append(
+        f"- Excluded operational episodes with scored M3 whose official documents had `max(M2) <= 3`: "
+        f"**{m3_strict_m2ge4_sensitivity['excluded_m2_max_le3_count']}** "
+        f"(`{', '.join(m3_strict_m2ge4_sensitivity['excluded_episodes'])}`)"
+    )
+    md.append(
+        f"- **M3 strict (`max(M2) >= 4`)**: `n = {m3_s_ep['n_pairs']}` matched pairs, "
+        f"Δ = **{m3_s_ep['diff_mean']:+.2f}**, epCI `[{m3_s_ep['ci95_lo']:+.2f}, {m3_s_ep['ci95_hi']:+.2f}]`, "
+        f"clCI `[{m3_s_ep['task_clustered_ci95_lo']:+.2f}, {m3_s_ep['task_clustered_ci95_hi']:+.2f}]`"
+    )
+    md.append(
+        f"- **`M11_ext` strict (`max(M2) >= 4`)**: `n = {m11_s_ep['n_pairs']}` matched pairs, "
+        f"Δ = **{m11_s_ep['diff_mean']:+.2f}**, epCI `[{m11_s_ep['ci95_lo']:+.2f}, {m11_s_ep['ci95_hi']:+.2f}]`, "
+        f"clCI `[{m11_s_ep['task_clustered_ci95_lo']:+.2f}, {m11_s_ep['task_clustered_ci95_hi']:+.2f}]`"
+    )
+
+    out_md.write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(f"Wrote {out_json} and {out_md}")
 
 
 if __name__ == "__main__":

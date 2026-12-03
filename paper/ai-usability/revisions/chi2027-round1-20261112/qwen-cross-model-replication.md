@@ -19,7 +19,20 @@ Independent full-corpus replication of all 156 frozen episodes using a publicly 
 
 ## 2. Headline Empirical Conclusions on 24 Primary Operational Tasks (N = 144)
 
-- **M4 (Source version clarity):** CANN `3.31` vs. CUDA `3.46`, paired `Δ = +0.15` (near-parity, consistent with primary `-0.15`).
-- **Primary `M11_ext` (strict, 47 matched pairs):** CANN `58.63` vs. CUDA `64.48`, paired `Δ = +5.85`, episode 95% CI `[+1.01, +10.56]`, task-clustered 95% CI `[+0.35, +10.97]` (both CIs strictly exclude zero).
+All numbers below are directly reproducible from the archived supplement table via:
+```bash
+python3 analysis/m11_3model_analysis.py --input data/qwen-replication-results-156.json --out-prefix analysis/m11-qwen-analysis
+```
+
+- **M4 (Source version clarity):** CANN `3.31` vs. CUDA `3.46`, paired `Δ = +0.15` (no statistically distinguishable advantage for either ecosystem, consistent with primary `-0.15`).
+- **Primary `M11_ext` (strict, 47 matched pairs):** CANN `58.63` vs. CUDA `64.48`, paired `Δ = +5.85`, episode 95% CI `[+0.95, +10.58]`, task-clustered 95% CI `[+0.50, +11.07]` (33 CUDA / 14 CANN wins; both CIs strictly exclude zero).
 - **Per-model gradient on `M11_ext`:** DeepSeek-V4.1-Flash `+3.08` (`n=19`) < GLM-5.3 `+4.94` (`n=12`) < Kimi-K3.2 `+9.83` (`n=16`), matching the primary ordering (`+1.22 < +4.81 < +10.36`).
-- **Sensitivity checks:** Uniform `(s-1)/4` zero-anchoring yields `+6.73` (episode CI `[+0.60, +12.65]`, clustered `[-0.10, +12.94]`); observed-support `M11_ext,obs` (`n=62`) yields `+5.91` (episode CI `[+0.97, +10.89]`, clustered `[-0.32, +12.11]`).
+- **Sensitivity checks (from `m11_3model_analysis.py`):**
+  - Uniform `(s-1)/4` zero-anchoring (`n=47`): `+6.73`, episode 95% CI `[+0.56, +12.65]`, task-clustered 95% CI `[+0.14, +13.06]` (both exclude zero).
+  - Equal-weight additive (`n=47`): `+5.32`, episode 95% CI `[+2.16, +8.55]`, task-clustered 95% CI `[+1.48, +9.32]` (both exclude zero).
+  - Observed-support `m11_ext_obs_sec0` (`n=47`): `+5.85` (identical to strict `M11_ext`, because all 16 non-scored operational `M6` cells in the Qwen table carry status `needs_review` rather than `unscorable`/`not_applicable` and are intentionally never imputed to zero).
+  - Coefficient-half (`+5.22`, clCI `[-0.14, +10.34]`) and coefficient-zero (`+4.52`, clCI `[-1.02, +9.88]`) remain positive with wider clustered intervals touching zero; coefficient-double (`+6.92`, clCI `[+1.13, +12.81]`) excludes zero.
+
+## 3. Scope Boundary of the `M6` Replication Check
+
+In the `Qwen3.8-Flash` rescore, `M6` evaluations operated over the frozen per-claim support/contradiction verdicts archived in each episode packet (yielding 136/136 exact agreement on scored `M6` cells). Consequently, the Qwen `M6` check verifies deterministic rubric-mapping consistency given frozen claim verdicts rather than independent from-scratch claim extraction and corroboration; end-to-end independent human verification of `M6` is provided by the two-evaluator blind human audit (`irr/irr-final-report.md`).
