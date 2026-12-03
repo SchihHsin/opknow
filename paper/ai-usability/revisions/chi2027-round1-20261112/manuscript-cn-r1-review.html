@@ -115,7 +115,7 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 
 <h3 id="编程辅助与基准">2.2 AI 编程辅助、RAG 评估与 Agent 基准</h3>
 <p>关于 AI 编程助手的研究表明，开发者需要耗费大量精力去理解、修改和验证生成建议（Vaithilingam 等, 2022；Barke 等, 2023；Ross 等, 2023；Liang 等, 2024；Mozannar 等, 2024），且在安全等关键任务上容易高估生成代码的可靠性（Perry 等, 2023）。与此同时，RAG 与工具调用 Agent（Lewis 等, 2020；Yao 等, 2023）的现有评测主要关注端到端任务完成率或引用忠实度——例如 WebArena、SWE-bench、SWE-agent、RepoBench、ALCE、RAGAs 与 ARES（Zhou 等, 2024；Jimenez 等, 2024；Yang 等, 2024；Liu 等, 2024；Gao 等, 2023；Es 等, 2024；Saad-Falcon 等, 2024），以及 AgentBoard 的多轮过程进展度量（Ma 等, 2024）。</p>
-<p>这些基准在固定语料库或沙盒环境中测量“系统能力”，却很少诊断外部生态知识究竟为何未能到达 Agent。此外，测量学研究也警示了若干关键陷阱：在未做敏感性检验的情况下将序数评分当作等距尺度计算（Stevens, 1946；Liddell &amp; Kruschke, 2018）、在综合指数中混淆潜变量（Jacobs &amp; Wallach, 2021）、过度依赖未校准的模型自信度（Kadavath 等, 2022；Xiong 等, 2024），以及 LLM-as-a-judge 中的自我偏好偏差（Zheng 等, 2023；Panickssery 等, 2024）。表 1 界定了本研究构念与相邻评估传统之间的边界。</p>
+<p>这些基准在固定语料库或沙盒环境中测量“系统能力”，却很少诊断外部生态知识究竟为何未能到达 Agent。此外，测量学研究也警示了若干关键陷阱：在未做敏感性检验的情况下将序数评分当作等距尺度计算（Stevens, 1946；Liddell &amp; Kruschke, 2018）、在综合指数中混淆潜变量（Jacobs &amp; Wallach, 2021）、过度依赖未校准的模型自信度（Kadavath 等, 2022；Xiong 等, 2024），以及 LLM-as-a-judge 中的自我偏好偏差（Zheng 等, 2023；Panickssery 等, 2024）。表 1 界定了本研究构念与相邻评估传统之间的边界，将上游的<strong>AI 知识可得性</strong>与<strong>检索成功</strong>（查询是否命中相关结果）、<strong>人类文档可用性</strong>（人类能否浏览理解门户）、<strong>回答正确性</strong>（生成建议是否准确）以及<strong>执行成功</strong>（代码在真实环境中能否跑通）清晰区分开来。</p>
 
 <table>
   <thead>
@@ -163,7 +163,7 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
   <figcaption>可观测工具调用闭环与各指标附着位置。模型先验知识（M7）置于独立分支，避免内部记忆掩盖外部来源的获取失败。</figcaption>
 </figure>
 
-<p>每条记录均保存为冻结的<strong>证据包（evidence packet）</strong>，包含原始提示词、搜索查询、排序结果列表、抓取 URL、工具原始返回、最终回答及 SHA-256 校验码。<strong>来源归属（ownership）由发布主体而非托管域名决定</strong>：厂商官网门户（<code>hiascend.com</code>、<code>docs.nvidia.com</code>、<code>docs.pytorch.org</code>）、厂商维护的开源仓库（<code>gitcode.com/cann/*</code>、<code>gitcode.com/Ascend/*</code>、<code>gitee.com/ascend/*</code>、<code>github.com/pytorch/*</code>、<code>github.com/NVIDIA/*</code>）及逐字官方镜像（<code>pytorch.ac.cn</code>、<code>runebook.dev</code>）均归为 <code>official</code>；独立博客、社区问答与论坛外部用户发帖归为 <code>third_party</code>。同时，我们将<strong>托管呈现面（hosting surface）</strong>（官方 Web 门户 vs. 官方仓库）与发布主体分开记录，从而在不破坏双生态信道核算对称性的前提下，精准诊断门户层面的抓取障碍。</p>
+<p>每条记录均保存为冻结的<strong>证据包（evidence packet）</strong>，包含原始提示词、搜索查询、排序结果列表、抓取 URL、工具原始返回、最终回答及 SHA-256 校验码。本协议的一项核心设计原则是<strong>严格分离不可变的客观观测与解释性评分</strong>：原始检索轨迹与抓取正文先作为客观产物冻结留存，而所有量规判断均附带逐字原文引证单独记录，使任何独立评估者或评分模型都能在不污染底层观测的前提下对同一份证据独立复审。<strong>来源归属（ownership）由发布主体而非托管域名决定</strong>：厂商官网门户（<code>hiascend.com</code>、<code>docs.nvidia.com</code>、<code>docs.pytorch.org</code>）、厂商维护的开源仓库（<code>gitcode.com/cann/*</code>、<code>gitcode.com/Ascend/*</code>、<code>gitee.com/ascend/*</code>、<code>github.com/pytorch/*</code>、<code>github.com/NVIDIA/*</code>）及逐字官方镜像（<code>pytorch.ac.cn</code>、<code>runebook.dev</code>）均归为 <code>official</code>；独立博客、社区问答与论坛外部用户发帖归为 <code>third_party</code>。同时，我们将<strong>托管呈现面（hosting surface）</strong>（官方 Web 门户 vs. 官方仓库）与发布主体分开记录，从而在不破坏双生态信道核算对称性的前提下，精准诊断门户层面的抓取障碍。</p>
 
 <h3 id="十项指标">3.2 映射到分析层的十项诊断指标</h3>
 <p>表 2 定义了冻结单点评分量规下的 M1–M10，并明确标注每项指标所属的<strong>分析层</strong>与<strong>编码来源</strong>（日志/规则推导 vs. 解释性判断）。</p>
@@ -358,6 +358,7 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 
 <h3 id="Agent交互">6.2 Agent 交互：呈现证据缺口而非制造虚假信心</h3>
 <p>依据人机交互透明性与可恢复性原则（Amershi 等, 2019；Bansal 等, 2021），编程 Agent 应当显式区分检索过程中究竟是哪一步失效，而非静默用先验记忆填补空白。具体而言，Agent 界面应对两类断点提供差异化的下一步操作引导：（a）针对标题壳/正文缺失，引导转向关联的纯文本官方仓库页并保留原入口；（b）针对抓到正文但仅有泛泛建议，明确提示官方说明笼统并请求定向本地日志。由于冗长的原文堆砌会增加认知负荷却无助于决策质量（Bansal 等, 2021），界面应优先呈现可执行步骤、版本范围与未解缺口，将原文摘录保留为按需展开。</p>
+<p><strong>未来实证评估路径。</strong> 检验这一探索性协议能否真正改善现实工程工作流，需要两类互补的后续研究：第一，开展<strong>文档团队干预研究</strong>，检验向文档维护团队提供任务级知识可得性画像（如门户标题壳标记与 M3/M4 拆解）后，团队是否能比仅依赖常规用户反馈更高效地定位并修复机读缺陷，并通过修复前后的 M2/M3/M8 复测验证改进成效；第二，开展<strong>开发者对照实验</strong>，检验在编程 Agent 界面中显式区分检索失效类型（如标题壳回退提示 vs. 笼统错误页警示）能否较传统黑盒回答显著缩短开发者验证耗时、减少对无依据命令的过度信任及版本错配错误。</p>
 
 <h2 id="局限与挑战">7. 局限性与效度威胁</h2>
 <ol>
