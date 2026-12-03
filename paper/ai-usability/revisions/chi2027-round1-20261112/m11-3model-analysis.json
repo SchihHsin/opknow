@@ -3540,8 +3540,9 @@
     }
   },
   "m3_strict_m2ge4_sensitivity_main144": {
-    "excluded_m2_max_le3_count": 10,
+    "excluded_m2_max_le3_count": 11,
     "excluded_episodes": [
+      "A/cann/kimi-k3-2",
       "D/cuda/deepseek-v4.1-flash",
       "J/cuda/deepseek-v4.1-flash",
       "J/cuda/glm-5.3",
@@ -3554,21 +3555,21 @@
       "X/cuda/kimi-k3-2"
     ],
     "m3_paired": {
-      "n_pairs": 62,
-      "cann_mean": 3.548,
-      "cuda_mean": 4.065,
+      "n_pairs": 61,
+      "cann_mean": 3.557,
+      "cuda_mean": 4.049,
       "cann_median": 3.0,
       "cuda_median": 4.0,
-      "diff_mean": 0.516,
-      "diff_sd": 0.987,
+      "diff_mean": 0.492,
+      "diff_sd": 0.977,
       "diff_median": 1.0,
-      "ci95_lo": 0.274,
-      "ci95_hi": 0.758,
-      "cuda_higher": 33,
+      "ci95_lo": 0.246,
+      "ci95_hi": 0.738,
+      "cuda_higher": 32,
       "cann_higher": 7,
       "tie": 22,
-      "task_clustered_ci95_lo": 0.206,
-      "task_clustered_ci95_hi": 0.817
+      "task_clustered_ci95_lo": 0.19,
+      "task_clustered_ci95_hi": 0.783
     },
     "m11_ext_paired": {
       "n_pairs": 42,

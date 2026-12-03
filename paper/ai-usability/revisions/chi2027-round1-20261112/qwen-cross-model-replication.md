@@ -30,7 +30,7 @@ python3 analysis/m11_3model_analysis.py --input data/qwen-replication-results-15
 - **Sensitivity checks (from `m11_3model_analysis.py`):**
   - Uniform `(s-1)/4` zero-anchoring (`n=47`): `+6.73`, episode 95% CI `[+0.56, +12.65]`, task-clustered 95% CI `[+0.14, +13.06]` (both exclude zero).
   - Equal-weight additive (`n=47`): `+5.32`, episode 95% CI `[+2.16, +8.55]`, task-clustered 95% CI `[+1.48, +9.32]` (both exclude zero).
-  - Observed-support `m11_ext_obs_sec0` (`n=47`): `+5.85` (identical to strict `M11_ext`, because all 16 non-scored operational `M6` cells in the Qwen table carry status `needs_review` rather than `unscorable`/`not_applicable` and are intentionally never imputed to zero).
+  - Observed-support `m11_ext_obs_sec0` (`n=47`): `+5.85` (identical to strict `M11_ext`, because all 19 non-scored operational `M6` cells in the Qwen table carry status `needs_review` rather than `unscorable`/`not_applicable` and are intentionally never imputed to zero).
   - Coefficient-half (`+5.22`, clCI `[-0.14, +10.34]`) and coefficient-zero (`+4.52`, clCI `[-1.02, +9.88]`) remain positive with wider clustered intervals touching zero; coefficient-double (`+6.92`, clCI `[+1.13, +12.81]`) excludes zero.
 
 ## 3. Scope Boundary of the `M6` Replication Check

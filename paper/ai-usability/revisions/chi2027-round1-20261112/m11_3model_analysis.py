@@ -515,7 +515,7 @@ def main(argv=None):
             [v for r in erows if (v := compute_composite(r, **SCENARIOS["primary_m11_ext"])) is not None]
         )
 
-    # 6b. M3 strict direct-body (max M2 >= 4) sensitivity check on MAIN 144
+    # 6b. M3 strict direct-body (non-empty M2.documents with max M2 >= 4) sensitivity check on MAIN 144
     m3_m2_le3_episodes = []
     for t in MAIN_TASKS:
         for mdl in MODELS:
@@ -523,7 +523,7 @@ def main(argv=None):
                 r = idx[(t, mdl, eco)]
                 if get_status(r, "M3") == "scored":
                     docs = r["metrics"].get("M2", {}).get("documents", [])
-                    if docs and max(d["score"] for d in docs) <= 3:
+                    if (not docs) or max(d["score"] for d in docs) <= 3:
                         m3_m2_le3_episodes.append((t, eco, mdl))
     m3_le3_set = set(m3_m2_le3_episodes)
     m3_strict_pairs, m3_strict_td = [], defaultdict(list)
