@@ -2,7 +2,7 @@
 
 Independent full-corpus replication of all 156 frozen episodes using a publicly named model from a separate vendor (`Qwen3.8-Flash`) under the identical single-point rubric and audit skill.
 
-## 1. Per-Indicator Agreement: Primary (`workflow-v1-m4-revised`) vs. `Qwen3.8-Flash` (156 Episodes)
+## 1. Per-Indicator Agreement: Primary Frozen Dataset vs. `Qwen3.8-Flash` (156 Episodes)
 
 | Indicator | Paired n | Exact | Within-1 | Mean Bias (Qwen − Primary) | Interval α |
 |---|--:|--:|--:|--:|--:|
