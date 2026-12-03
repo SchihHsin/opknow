@@ -556,7 +556,7 @@ def main(argv=None):
     }
 
     out = {
-        "source_results_path": str(results_path),
+        "source_results_path": results_path.name,
         "source_results_sha256": sha256_file(results_path),
         "rule_version": raw.get("rule_version"),
         "total_rows": len(rows),
