@@ -99,6 +99,6 @@ Common matched tasks across all 3 models (8 tasks): `I, L, M, N, P, Q, S, T`
 
 ## 5. M3 Eligibility Sensitivity (Strict Direct-Body `max(M2) >= 4` Only)
 
-- Excluded operational episodes with scored M3 whose official documents had `max(M2) <= 3`: **11** (`A/cann/kimi-k3-2, D/cuda/deepseek-v4.1-flash, J/cuda/deepseek-v4.1-flash, J/cuda/glm-5.3, J/cann/kimi-k3-2, O/cuda/glm-5.3, Q/cuda/deepseek-v4.1-flash, Q/cuda/kimi-k3-2, R/cuda/kimi-k3-2, V/cuda/kimi-k3-2, X/cuda/kimi-k3-2`)
+- Excluded operational episodes with scored M3 lacking a `M2 >= 4` entry in a non-empty `M2.documents` list (10 episodes peaking at `max(M2) <= 3` plus 1 episode with an empty `M2.documents` list): **11** (`A/cann/kimi-k3-2, D/cuda/deepseek-v4.1-flash, J/cuda/deepseek-v4.1-flash, J/cuda/glm-5.3, J/cann/kimi-k3-2, O/cuda/glm-5.3, Q/cuda/deepseek-v4.1-flash, Q/cuda/kimi-k3-2, R/cuda/kimi-k3-2, V/cuda/kimi-k3-2, X/cuda/kimi-k3-2`)
 - **M3 strict (`max(M2) >= 4`)**: `n = 61` matched pairs, Δ = **+0.49**, epCI `[+0.25, +0.74]`, clCI `[+0.19, +0.78]`
 - **`M11_ext` strict (`max(M2) >= 4`)**: `n = 42` matched pairs, Δ = **+6.33**, epCI `[+1.65, +10.76]`, clCI `[+1.34, +10.93]`

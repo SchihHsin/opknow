@@ -673,7 +673,8 @@ def main(argv=None):
     md.append("## 5. M3 Eligibility Sensitivity (Strict Direct-Body `max(M2) >= 4` Only)")
     md.append("")
     md.append(
-        f"- Excluded operational episodes with scored M3 whose official documents had `max(M2) <= 3`: "
+        f"- Excluded operational episodes with scored M3 lacking a `M2 >= 4` entry in a non-empty `M2.documents` list "
+        f"(10 episodes peaking at `max(M2) <= 3` plus 1 episode with an empty `M2.documents` list): "
         f"**{m3_strict_m2ge4_sensitivity['excluded_m2_max_le3_count']}** "
         f"(`{', '.join(m3_strict_m2ge4_sensitivity['excluded_episodes'])}`)"
     )
