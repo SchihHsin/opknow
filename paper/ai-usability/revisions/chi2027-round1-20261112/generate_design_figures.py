@@ -645,7 +645,7 @@ FIG8_AGENT_HTML = f"""<!DOCTYPE html>
   border: 1px solid #e5e7eb;
   border-radius: 7px;
   padding: 5px 9px;
-  font-size: 10.5px;
+  font-size: 10.4px;
   font-weight: 700;
   color: #1f2937;
   margin-bottom: 7px;
@@ -664,120 +664,21 @@ FIG8_AGENT_HTML = f"""<!DOCTYPE html>
 }}
 .spinner-dots {{ letter-spacing: 2px; color: #9ca3af; font-weight: 900; }}
 .plain-ans {{
-  font-size: 10.4px;
-  line-height: 1.48;
+  font-size: 10.3px;
+  line-height: 1.5;
   color: #374151;
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 7px;
   padding: 8px 10px;
 }}
-.plain-ans code {{
+.plain-ans code, .clean-card code, .sel-banner code {{
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 9.5px;
+  font-size: 9.4px;
   background: #f3f4f6;
   padding: 1px 4px;
   border-radius: 3px;
 }}
-.env-strip {{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 9.6px;
-  color: #3730a3;
-  font-weight: 700;
-  margin-bottom: 6px;
-}}
-.env-strip .env-edit {{
-  font-size: 9px;
-  color: #4f46e5;
-  background: #ffffff;
-  border: 1px solid #c7d2fe;
-  border-radius: 4px;
-  padding: 1px 5px;
-}}
-.trace-bar {{
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 9.4px;
-  font-weight: 700;
-  color: #475569;
-  margin-bottom: 5px;
-  flex-wrap: nowrap;
-}}
-.tr-ok {{ color: #166534; background: #ecfdf3; border: 1px solid #bbf7d0; padding: 1px 5px; border-radius: 4px; }}
-.tr-warn {{ color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; padding: 1px 5px; border-radius: 4px; }}
-.tr-alt {{ color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 1px 5px; border-radius: 4px; }}
-.handoff-box {{
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-size: 9.4px;
-  color: #92400e;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}}
-.handoff-btn {{
-  flex: none;
-  background: #ffffff;
-  border: 1px solid #f59e0b;
-  color: #92400e;
-  font-weight: 800;
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 4px;
-}}
-.grounded-list {{
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 9.8px;
-  color: #1f2937;
-}}
-.g-row {{
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 4px 7px;
-  border-radius: 5px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  line-height: 1.35;
-}}
-.g-row.extrap {{ background: #fff7ed; border-color: #fed7aa; }}
-.g-row.abstain {{ background: #f3f4f6; border-color: #d1d5db; color: #4b5563; }}
-.chip {{
-  flex: none;
-  font-size: 8.6px;
-  font-weight: 800;
-  padding: 1.5px 5px;
-  border-radius: 4px;
-  white-space: nowrap;
-}}
-.chip.off {{ background: #dcfce7; color: #166534; }}
-.chip.m7 {{ background: #ffedd5; color: #9a3412; }}
-.chip.gap {{ background: #e5e7eb; color: #374151; }}
-.foot-action {{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 9.2px;
-  color: #475569;
-  padding-top: 5px;
-  border-top: 1px solid #eef0f4;
-  margin-top: 5px;
-}}
-.foot-action .act-link {{ color: #4f46e5; font-weight: 700; }}
 .diag-box {{
   background: #fef2f2;
   border: 1px solid #fecaca;
@@ -794,6 +695,112 @@ FIG8_AGENT_HTML = f"""<!DOCTYPE html>
   padding: 0 3px;
   border-radius: 3px;
 }}
+/* Minimalist selective-disclosure right panel */
+.trigger-note {{
+  font-size: 9.2px;
+  color: #64748b;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}}
+.trigger-note b {{ color: #334155; }}
+.sel-banner {{
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 9.5px;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}}
+.sel-banner code {{ background: #fef3c7; color: #78350f; }}
+.sel-actions {{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}}
+.handoff-btn {{
+  background: #ffffff;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}}
+.trace-link {{
+  font-size: 9px;
+  color: #64748b;
+  font-weight: 600;
+}}
+.clean-card {{
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 10.2px;
+  line-height: 1.5;
+  color: #1f2937;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}}
+.ans-line {{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}}
+.ans-line.warn-line {{
+  background: #fff7ed;
+  border-left: 2.5px solid #ea580c;
+  border-radius: 0 5px 5px 0;
+  padding: 4px 7px;
+  margin: 0 -2px;
+}}
+.ans-line.abstain-line {{
+  color: #6b7280;
+  font-style: italic;
+}}
+.tag-quiet {{
+  flex: none;
+  font-size: 8.8px;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}}
+.tag-warn {{
+  flex: none;
+  font-size: 8.8px;
+  color: #c2410c;
+  background: #ffedd5;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  white-space: nowrap;
+}}
+.foot-meta {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.2px;
+  color: #64748b;
+  padding-top: 6px;
+  border-top: 1px solid #eef0f4;
+  margin-top: 6px;
+}}
+.foot-meta .env-muted {{ color: #475569; font-weight: 600; }}
+.foot-meta .act-link {{ color: #1d4ed8; font-weight: 700; }}
 </style></head>
 <body>
 <div class="canvas">
@@ -815,7 +822,7 @@ FIG8_AGENT_HTML = f"""<!DOCTYPE html>
             1. Generate the project via <code>opgen --def=add.json</code>.<br>
             2. Implement kernel tiling and run <code>bash build.sh --arch=A2</code>.<br>
             3. Add <code>--enable-fusion=auto</code> and register via <code>sdk-deploy</code>.<br>
-            <span style="color:#6b7280; font-size:9.4px; display:block; margin-top:4px;">(Source: official docs &mdash; no version, URL, or uncertainty shown)</span>
+            <span style="color:#6b7280; font-size:9.3px; display:block; margin-top:4px;">(Source: official docs &mdash; no version, URL, or uncertainty shown)</span>
           </div>
         </div>
         <div class="diag-box">
@@ -828,46 +835,41 @@ FIG8_AGENT_HTML = f"""<!DOCTYPE html>
   <div class="panel">
     <div class="panel-head">
       <span class="badge after">After</span>
-      <span class="panel-title after">Transparent Handoff, Env Card &amp; Provenance</span>
+      <span class="panel-title after">Selective Disclosure on Degraded Retrieval</span>
     </div>
     <div class="browser">
       <div class="bbar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="url">Coding Agent &mdash; Evidence-Aware UI (Illustrative)</span>
+        <span class="url">Coding Agent &mdash; Selective Evidence UI (Illustrative)</span>
       </div>
       <div class="bbody">
         <div>
-          <div class="env-strip">
-            <span>Env: Accelerator-A2 &middot; SDK 8.0 &middot; Framework 2.x</span>
-            <span class="env-edit">Session Card</span>
+          <div class="trigger-note">
+            <span>Shown only when retrieval is degraded (high-confidence answers stay minimal)</span>
           </div>
-          <div class="trace-bar">
-            <span class="tr-ok">&#10003; Official hit</span>&rarr;
-            <span class="tr-warn">&#9888; SPA blocked</span>&rarr;
-            <span class="tr-alt">&#8635; Repo fallback</span>
-            <span style="margin-left:auto; font-size:8.8px; color:#64748b;">Replay &#9662;</span>
+          <div class="sel-banner">
+            <span style="white-space:nowrap;"><strong>Portal blocked:</strong> <code>docs.example-sdk.org/op-dev</code></span>
+            <span class="sel-actions">
+              <span class="handoff-btn">Open / Paste &#8599;</span>
+              <span class="trace-link">Trace (3) &#9662;</span>
+            </span>
           </div>
-          <div class="handoff-box">
-            <span><strong>Portal blocked (no-JS):</strong> <code>docs.example-sdk.org/op-dev</code></span>
-            <span class="handoff-btn">Open / Paste &#8599;</span>
-          </div>
-          <div class="grounded-list">
-            <div class="g-row">
-              <span>1. Scaffold &amp; build via <code>opgen</code> + <code>build.sh</code></span>
-              <span class="chip off">Official Repo &middot; v8.0 &#9662;</span>
+          <div class="clean-card">
+            <div class="ans-line">
+              <span>1. Scaffold &amp; build via <code>opgen --def=add.json</code> and <code>build.sh</code>.</span>
+              <span class="tag-quiet">Official v8.0 &#9662;</span>
             </div>
-            <div class="g-row extrap">
-              <span>2. Tuning flag <code>--enable-fusion</code> (cross-ecosystem guess)</span>
-              <span class="chip m7">&#9888; Prior (M7) &middot; Verify</span>
+            <div class="ans-line warn-line">
+              <span>2. Add <code>--enable-fusion=auto</code> before <code>sdk-deploy</code>.</span>
+              <span class="tag-warn">&#9888; Prior (M7) &middot; Verify</span>
             </div>
-            <div class="g-row abstain">
-              <span>3. Exact SoC arch flag not found in fetched pages</span>
-              <span class="chip gap">Unverified &middot; Run smi</span>
+            <div class="ans-line abstain-line">
+              <span>3. Exact SoC arch flag not in fetched docs &mdash; run <code>sdk-smi</code> locally to confirm.</span>
             </div>
           </div>
         </div>
-        <div class="foot-action">
-          <span>Click any chip &rarr; verbatim excerpt &rarr; source URL</span>
+        <div class="foot-meta">
+          <span class="env-muted">Env: Accelerator-A2 &middot; SDK 8.0 (edit)</span>
           <span class="act-link">Attach local error log &rarr;</span>
         </div>
       </div>
