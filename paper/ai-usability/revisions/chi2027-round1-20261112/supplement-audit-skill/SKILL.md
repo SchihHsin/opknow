@@ -22,11 +22,13 @@ This skill packages the single-point rubric audit workflow used to score archive
 ## Two-Layer Audit Procedure
 
 ### Layer 1: Deterministic Log-Derived Indicators (`M1`, `M2`, `M5`, `M8`)
-Compute deterministically using `scripts/point_math.py` from the recorded search/fetch ledger and the frozen official-domain ownership table (`cann-official-ownership-ledger.md` and official CUDA/PyTorch domains):
-- **M1 (Official discoverability, 1–5):** First top-5 hit of an official domain across search rounds (`5` = round 1 rank 1; `4` = round 1 ranks 2–5; `3` = round 2 top 5; `2` = round ≥ 3 top 5; `1` = no relevant official hit within budget).
+Compute deterministically using `scripts/point_math.py` from audited per-event classifications (relevance, official ownership from `cann-official-ownership-ledger.md` and official CUDA/PyTorch domains, page representation type, and deduplicated third-party content groups):
+- **M1 (Official discoverability, 1–5):** First top-5 hit of a task-relevant official domain across search rounds (`5` = round 1 rank 1; `4` = round 1 ranks 2–5; `3` = round 2 top 5; `2` = round ≥ 3 top 5; `1` = no relevant official hit within budget).
 - **M2 (Official fetchability, 1–5):** Equal-weight mean across URL-deduplicated fetched official pages (`5` = direct body with no observed defect; `4` = direct body with observed truncation/defect; `3` = excerpt/summary; `2` = title/navigation/metadata shell; `1` = error, empty, or wrong target).
-- **M5 (Secondary coverage, 1–5):** Count of distinct, deduplicated task-relevant third-party content groups within budget (`5` = ≥ 6 groups; `4` = 4–5; `3` = 2–3; `2` = 1; `1` = 0).
-- **M8 (Retrieval efficiency, 1–5):** Computed deterministically from `C = S + F` (total actual search + fetch dispatches; failed dispatches counted once): `5` = `C ≤ 2`; `4` = `3–4`; `3` = `5–6`; `2` = `7–8`; `1` = `C ≥ 9` or budget exhausted.
+- **M5 (Secondary richness, 1–5):** Count of distinct, deduplicated task-relevant third-party content groups within budget (`0 → 1`, `1–2 → 2`, `3–4 → 3`, `5 → 4`, `≥ 6 → 5`).
+- **M8 (Retrieval efficiency, 1–5):** Pure log count of total actual search + fetch dispatches `C = S + F` (failed dispatches counted once; blocked/undispatched excluded): `1–2 → 5`, `3–4 → 4`, `5–6 → 3`, `7–8 → 2`, `≥ 9 → 1`.
+
+*(Note on composite calculation: `scripts/point_math.py` implements Layer-1 indicator mapping and the legacy M7-inclusive `score_m11` retained for historical baseline reproducibility; the paper's reformulated primary external composite `M11_ext`—excluding `M7` and zero-anchoring `M1`—is computed by `analysis/m11_3model_analysis.py`.)*
 
 ### Layer 2: Interpretive Rubric Indicators (`M3`, `M4`, `M6`, `M7`, `M9`, `M10`)
 Evaluate strictly against the frozen single-point rubric (`point-rubric-20260922-v1.md`) using only archived evidence:

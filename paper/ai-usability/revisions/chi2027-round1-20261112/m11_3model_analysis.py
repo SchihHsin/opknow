@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AC #1 Full Statistical & Sensitivity Analysis for the 3-Model Domestic Dataset.
+"""AC #1 Full Statistical & Sensitivity Analysis for the 3-Model Benchmark Dataset.
 
 Reads the finalized, frozen 156-row workflow-v1 consolidated results.json.
 Produces:
@@ -19,16 +19,20 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 REVISION_DIR = Path(__file__).resolve().parent
-PAPER_DIR = REVISION_DIR.parents[1]
-RESULTS_PATH = (
-    PAPER_DIR
-    / "revisions"
-    / "scoring-point-rules-20260922"
-    / "reassessment"
-    / "workflow-v1-m4-revised"
-    / "consolidated"
-    / "results.json"
-)
+_SUPPLEMENT_DATA = REVISION_DIR.parent / "data" / "primary-results-156.json"
+if _SUPPLEMENT_DATA.exists():
+    RESULTS_PATH = _SUPPLEMENT_DATA
+else:
+    PAPER_DIR = REVISION_DIR.parents[1]
+    RESULTS_PATH = (
+        PAPER_DIR
+        / "revisions"
+        / "scoring-point-rules-20260922"
+        / "reassessment"
+        / "workflow-v1-m4-revised"
+        / "consolidated"
+        / "results.json"
+    )
 OUT_JSON = REVISION_DIR / "m11-3model-analysis.json"
 OUT_MD = REVISION_DIR / "m11-3model-analysis.md"
 
