@@ -555,6 +555,28 @@ def main(argv=None):
         "m11_ext_paired": m11_s_ep,
     }
 
+    # 6c. Official-channel-only sensitivity (excludes M5 and M6 completely; uses M1, M2, M3, M4, M8)
+    def compute_official_only(row: dict) -> float | None:
+        s1, s2, s3, s4, s8 = (get_score(row, m) for m in ("M1", "M2", "M3", "M4", "M8"))
+        m4_na = get_status(row, "M4") == "not_applicable"
+        if None in (s1, s2, s3, s8) or (not m4_na and s4 is None):
+            return None
+        x1 = (s1 - 1.0) / 4.0
+        x2, x3, x8 = s2 / 5.0, s3 / 5.0, s8 / 5.0
+        x4 = 1.0 if m4_na else s4 / 5.0
+        return 100.0 * (x1 * x2 * x3) * (0.70 + 0.30 * x4) * (0.90 + 0.10 * x8)
+
+    off_pairs, off_td = [], defaultdict(list)
+    for t in MAIN_TASKS:
+        for mdl in MODELS:
+            vc = compute_official_only(idx[(t, mdl, "cann")])
+            vu = compute_official_only(idx[(t, mdl, "cuda")])
+            if vc is not None and vu is not None:
+                off_pairs.append((vc, vu))
+                off_td[t].append(vu - vc)
+    off_ep = paired_summary(off_pairs)
+    off_ep["task_clustered_ci95_lo"], off_ep["task_clustered_ci95_hi"] = task_clustered_bootstrap_ci(off_td)
+
     out = {
         "source_results_path": results_path.name,
         "source_results_sha256": sha256_file(results_path),
@@ -567,6 +589,7 @@ def main(argv=None):
         "indicator_results_main144": indicator_results,
         "sensitivity_results_main144": sensitivity_results,
         "m3_strict_m2ge4_sensitivity_main144": m3_strict_m2ge4_sensitivity,
+        "official_only_no_m5_m6_sensitivity_main144": off_ep,
         "band_sensitivity_main144": band_sensitivity,
         "task_table_all26": task_table,
         "task_g_summary": g_summary,
@@ -687,6 +710,17 @@ def main(argv=None):
         f"- **`M11_ext` strict (`max(M2) >= 4`)**: `n = {m11_s_ep['n_pairs']}` matched pairs, "
         f"Δ = **{m11_s_ep['diff_mean']:+.2f}**, epCI `[{m11_s_ep['ci95_lo']:+.2f}, {m11_s_ep['ci95_hi']:+.2f}]`, "
         f"clCI `[{m11_s_ep['task_clustered_ci95_lo']:+.2f}, {m11_s_ep['task_clustered_ci95_hi']:+.2f}]`"
+    )
+
+    md.append("")
+    md.append("## 6. Official-Channel-Only Sensitivity (Excluding M5 and M6 Completely)")
+    md.append("")
+    md.append(
+        f"- **Official-only (`M1–M4, M8`; no M5/M6)**: `n = {off_ep['n_pairs']}/72` matched pairs "
+        f"({100.0 * off_ep['n_pairs'] / 72.0:.1f}%), CANN `{off_ep['cann_mean']:.2f}` vs. CUDA `{off_ep['cuda_mean']:.2f}`, "
+        f"Δ = **{off_ep['diff_mean']:+.2f}**, epCI `[{off_ep['ci95_lo']:+.2f}, {off_ep['ci95_hi']:+.2f}]`, "
+        f"clCI `[{off_ep['task_clustered_ci95_lo']:+.2f}, {off_ep['task_clustered_ci95_hi']:+.2f}]` "
+        f"({off_ep['cuda_higher']} CUDA / {off_ep['cann_higher']} CANN / {off_ep['tie']} Tie)"
     )
 
     out_md.write_text("\n".join(md) + "\n", encoding="utf-8")
