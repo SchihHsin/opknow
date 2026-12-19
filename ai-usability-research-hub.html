@@ -305,7 +305,8 @@
     }
 
     #papers .card-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 860px;
       gap: 16px;
     }
 
@@ -908,20 +909,20 @@
           <div>
             <div class="section-kicker">03 / PAPERS</div>
             <h2 class="collection-title" id="papersTitle">论文与发表</h2>
-            <p class="collection-intro">围绕开发者在 AI 时代的知识获取与任务完成，形成度量框架、交互行为研究和网站指导原则三条研究线索。</p>
+            <p class="collection-intro">围绕开发者在 AI 时代的知识获取与任务完成，研究 AI 可用性度量与人机交互行为。</p>
           </div>
-          <span class="collection-count">3 条论文线</span>
+          <span class="collection-count">2 条论文线</span>
         </div>
         <div class="card-grid">
           <article class="material-card" data-search="当前论文 AI 能找到开发者所需的知识 知识可得性 定义 度量 CANN CUDA">
-            <a href="https://schihhsin.github.io/opknow/paper/ai-usability/manuscript-review-changes-20260922-final/" target="_blank" rel="noopener" class="card-cover page-preview paper-preview">
-              <iframe src="https://schihhsin.github.io/opknow/paper/ai-usability/manuscript-review-changes-20260922-final/" title="当前论文中文最终审阅稿页面预览" loading="eager"></iframe>
+            <a href="https://schihhsin.github.io/opknow/paper/ai-usability/revisions/chi2027-round1-20261112/manuscript-cn-r1-review.html" target="_blank" rel="noopener" class="card-cover page-preview paper-preview">
+              <iframe src="https://schihhsin.github.io/opknow/paper/ai-usability/revisions/chi2027-round1-20261112/manuscript-cn-r1-review.html" title="论文中文修订审阅稿页面预览" loading="eager"></iframe>
             </a>
             <div class="card-body">
-              <div class="card-meta"><span class="tag">近完成</span><span>度量框架</span></div>
+              <div class="card-meta"><span class="tag">已接收</span><span>度量框架</span></div>
               <h3 class="card-title">AI 能找到开发者所需的知识吗？</h3>
-              <p class="card-description">提出面向 AI 的知识可得性构念、任务级测量协议和十一项指标，并以 CANN / CUDA 案例进行验证。</p>
-              <div class="card-footer"><span class="card-source">论文审阅稿</span><a class="card-action" href="https://schihhsin.github.io/opknow/paper/ai-usability/manuscript-review-changes-20260922-final/" target="_blank" rel="noopener">阅读论文<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+              <p class="card-description">提出面向 AI 的知识可得性测量框架，以 CANN 和 CUDA / PyTorch 为案例，分析三个模型在 26 类任务中的知识获取。</p>
+              <div class="card-footer"><span class="card-source">中文修订审阅稿</span><a class="card-action" href="https://schihhsin.github.io/opknow/paper/ai-usability/revisions/chi2027-round1-20261112/manuscript-cn-r1-review.html" target="_blank" rel="noopener">阅读论文<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
             </div>
           </article>
 
@@ -942,22 +943,6 @@
             </div>
           </article>
 
-            <article class="material-card" data-search="开发者知识网站 AI 亲和原则 设计原则 内容结构 机器可读 论文 评估">
-            <button class="card-cover page-preview planned-cover" type="button" data-plan="website" aria-label="查看开发者知识网站与 AI 亲和原则的研究计划">
-              <span class="planned-placeholder">
-                <span class="planned-icon"><i data-lucide="layout-template" aria-hidden="true"></i></span>
-                <strong>AI 亲和原则</strong>
-                <span>原则落地 / 尚未开展</span>
-              </span>
-            </button>
-            <div class="card-body">
-              <div class="card-meta"><span class="tag planned">规划中</span><span>指导性原则</span></div>
-              <h3 class="card-title">开发者知识网站的 AI 亲和原则</h3>
-              <p class="card-description">以现有 AI 亲和原则为基础，研究如何将可达、可读、可理解、可操作、可验证落实为知识网站的内容与交互规范。</p>
-              <div class="card-next"><strong>下一步：</strong>梳理原则与页面规范，形成内容模型和评估方法，并进行 Agent 与开发者评估。</div>
-              <div class="card-footer"><span class="card-source">待开展论文</span><button class="card-action" type="button" data-plan="website">查看计划<i data-lucide="arrow-right" aria-hidden="true"></i></button></div>
-            </div>
-          </article>
         </div>
       </section>
 
@@ -1025,11 +1010,6 @@
         title: 'AI 时代开发者的交互行为与人机协作模式',
         copy: '这条论文线以开发者为中心，把现有的人机协同旅程作为研究框架，再通过用户测试验证开发者在委托、判断、核验、接管和返工之间的行为变化。',
         list: ['设计 2–3 类真实开发任务', '招募开发者并记录屏幕、对话、工具调用与代码修改', '建立交互阶段、行为动作和关键转折的编码表', '形成跨参与者的开发者—Agent 协作模型']
-      },
-      website: {
-        title: '开发者知识网站的 AI 亲和原则',
-        copy: '这条论文线不是单独研究网页原型，而是把现有的 AI 亲和原则进一步明确为面向人和 Agent 的内容与交互规范，再验证这些原则能否改善知识获取与任务完成。',
-        list: ['梳理可达、可读、可理解、可操作、可验证五层原则', '把原则映射到内容结构、版本关系、来源证据和机器可读交付', '形成可复用的页面规范与评价指标', '通过 Agent 与开发者评估验证原则的有效性']
       }
     };
 
